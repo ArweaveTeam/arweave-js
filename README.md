@@ -441,7 +441,7 @@ while (!uploader.isComplete) {
 ```
 _**N.B.** The above code has been simplified and ignores potential errors._
 
-You can also submit transactions using `transactions.post()` which is suitable for small transactions or token transfers:
+`transactions.post()` uploads the whole transaction in one call. It uses the same chunked upload internally, so it works for any size; use the uploader instead when you want progress updates or the ability to resume. HTTP errors are returned as the response `status` rather than thrown:
 
 ```js
 let key = await arweave.wallets.generate();
@@ -458,7 +458,7 @@ const response = await arweave.transactions.post(transaction);
 console.log(response.status);
 // 200 : not to be confused with getStatus === 200, see note below**
 
-// HTTP response codes (200 - server received the transaction, 4XX - invalid transaction, 5XX - error)
+// HTTP response codes (200 - server received the transaction and all of its data, 4XX - invalid transaction, 5XX - error)
 ```
 
 **N.B.** 
