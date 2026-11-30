@@ -319,8 +319,10 @@ export default class Transactions {
   ): Promise<{ status: number; statusText: string; data: any }> {
     if (typeof transaction === "string") {
       transaction = new Transaction(JSON.parse(transaction as string));
-    } else if (typeof (transaction as any).readInt32BE === "function") {
-      transaction = new Transaction(JSON.parse(transaction.toString()));
+    } else if (transaction instanceof Uint8Array) {
+      transaction = new Transaction(
+        JSON.parse(ArweaveUtils.bufferToString(transaction))
+      );
     } else if (
       typeof transaction === "object" &&
       !(transaction instanceof Transaction)

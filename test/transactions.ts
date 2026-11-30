@@ -403,6 +403,33 @@ describe("Transactions", function () {
     expect(resp.status).to.equal(303);
   });
 
+  it("should post a transaction given as JSON bytes, Uint8Array or Buffer", async function () {
+    const jwk = require("./fixtures/arweave-keyfile-fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw.json");
+    const offline = initInstance({ host: "localhost", port: 1984 });
+    const posted: any[] = [];
+    (offline.api as any).post = async (endpoint: string, body: any) => {
+      posted.push(body);
+      return { status: 200, ok: true, data: "OK" };
+    };
+
+    const tx = await offline.createTransaction(
+      { data: "hello", last_tx: "", reward: "0" },
+      jwk
+    );
+    await offline.transactions.sign(tx, jwk);
+
+    const json = JSON.stringify(tx);
+
+    for (const bytes of [new TextEncoder().encode(json), Buffer.from(json)]) {
+      posted.length = 0;
+      const resp = await offline.transactions.post(bytes);
+
+      expect(resp.status).to.equal(200);
+      expect(posted[0].id).to.equal(tx.id);
+      expect(posted[0].owner).to.equal(jwk.n);
+    }
+  });
+
   it("should keep refusing once the uploader has given up", async function () {
     const jwk = require("./fixtures/arweave-keyfile-fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw.json");
     const offline = initInstance({ host: "localhost", port: 1984 });
