@@ -75,6 +75,20 @@ describe("Web distribution", function () {
     expect(instance.silo.constructor.name).to.equal("Silo");
   });
 
+  it("should keep the given config when there is no location", async function () {
+    require("../web");
+
+    const dist = globals.Arweave;
+
+    expect(globals.location).to.be.undefined;
+
+    expect(dist.init({ host: "example.com", protocol: "http", port: 1984 }).api.getConfig())
+      .to.include({ host: "example.com", protocol: "http", port: 1984 });
+
+    expect(dist.init().api.getConfig())
+      .to.include({ host: "arweave.net", protocol: "https", port: 443 });
+  });
+
   it("should initialize from web bundle", async function () {
     require("../bundles/web.bundle");
 
