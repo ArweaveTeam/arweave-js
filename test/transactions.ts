@@ -372,6 +372,52 @@ describe("Transactions", function () {
     expect(uploader.totalChunks).to.equal(0);
     expect(posts).to.deep.equal(["tx"]);
   });
+
+  it("should stop at once when a node answers 303 to POST /chunk", async function () {
+    const jwk = require("./fixtures/arweave-keyfile-fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw.json");
+    const offline = initInstance({ host: "localhost", port: 1984 });
+    const posts: string[] = [];
+    (offline.api as any).post = async (endpoint: string) => {
+      posts.push(endpoint);
+      return endpoint === "chunk"
+        ? { status: 303, statusText: "See Other", ok: false, data: "" }
+        : { status: 200, ok: true, data: "OK" };
+    };
+
+    const tx = await offline.createTransaction(
+      { data: new Uint8Array(300 * 1024), last_tx: "", reward: "0" },
+      jwk
+    );
+    await offline.transactions.sign(tx, jwk);
+
+    const uploader = await offline.transactions.getUploader(tx);
+    expect(uploader.totalChunks).to.equal(2);
+    await uploader.uploadChunk();
+    await expectRejection(uploader.uploadChunk(), /chunk 0: 303/);
+    expect(uploader.lastResponseStatus).to.equal(303);
+    expect(uploader.uploadedChunks).to.equal(0);
+    expect(posts).to.deep.equal(["tx", "chunk"]);
+
+    // post() reports the status instead of throwing.
+    const resp = await offline.transactions.post(tx);
+    expect(resp.status).to.equal(303);
+  });
+
+  it("should keep refusing once the uploader has given up", async function () {
+    const jwk = require("./fixtures/arweave-keyfile-fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw.json");
+    const offline = initInstance({ host: "localhost", port: 1984 });
+    const tx = await offline.createTransaction(
+      { data: new Uint8Array(300 * 1024), last_tx: "", reward: "0" },
+      jwk
+    );
+    await offline.transactions.sign(tx, jwk);
+    const uploader = await offline.transactions.getUploader(tx);
+
+    // State after the 100th failure has thrown and the caller tries again.
+    (uploader as any).totalErrors = 100;
+    uploader.lastResponseError = "timeout";
+    await expectRejection(uploader.uploadChunk(), /Unable to complete upload/);
+  });
 });
 
 describe("Transaction denomination", function () {
