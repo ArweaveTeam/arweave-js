@@ -289,6 +289,7 @@ export function bufferToInt(buffer: Uint8Array): number {
 }
 
 export const arrayCompare = (a: Uint8Array | any[], b: Uint8Array | any[]) =>
+  a.length === b.length &&
   a.every((value: any, index: any) => b[index] === value);
 
 export async function validatePath(
