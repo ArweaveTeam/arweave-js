@@ -99,10 +99,18 @@ export default class Api {
       this.config.logger!(`Requesting: ${baseURL}/${endpoint}`);
     }
 
+    // timeout covers waiting for headers only; a caller's own signal replaces it
+    const controller = new AbortController();
+    const timer = setTimeout(
+      () => controller.abort(new Error(`Request timed out after ${this.config.timeout}ms`)),
+      this.config.timeout
+    );
+
     let res = await fetch(`${baseURL}/${endpoint}`, {
+      signal: controller.signal,
       ...(init || {}),
       headers,
-    });
+    }).finally(() => clearTimeout(timer));
 
     if (this.config.logging) {
       this.config.logger!(`Response:   ${res.url} - ${res.status}`);

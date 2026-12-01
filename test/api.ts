@@ -1,5 +1,8 @@
 import { expect } from "chai";
 import "mocha";
+import { createServer } from "http";
+import { AddressInfo } from "net";
+import Api from "../src/common/lib/api";
 import { arweaveInstance } from "./_arweave";
 const arweave = arweaveInstance();
 
@@ -58,5 +61,27 @@ describe("API", function () {
 
     expect(txs).to.be.an("array");
     expect(txs.length).to.be.greaterThan(0);
+  });
+});
+
+describe("API timeout", function () {
+  it("should time out waiting for headers, not for the body", async function () {
+    const server = createServer((req, res) => {
+      if (req.url === "/slow") {
+        res.writeHead(200).flushHeaders();
+        setTimeout(() => res.end("slow body"), 300);
+      }
+    });
+    await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+    const { port } = server.address() as AddressInfo;
+    const api = new Api({ port, timeout: 100 });
+    try {
+      const err = await api.get("hang").catch((e) => e);
+      expect(err.message).to.match(/timed out after 100ms/);
+      expect((await api.get("slow")).data).to.equal("slow body");
+    } finally {
+      server.closeAllConnections();
+      server.close();
+    }
   });
 });
