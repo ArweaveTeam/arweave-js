@@ -23,6 +23,11 @@ export default class Wallets {
    */
   public getBalance(address: string): Promise<string> {
     return this.api.get(`wallet/${address}/balance`).then((response) => {
+      if (!response.ok) {
+        throw new Error(
+          `Could not getBalance. Received: ${response.data}. Status: ${response.status}, ${response.statusText}`
+        );
+      }
       return response.data;
     });
   }
@@ -36,6 +41,11 @@ export default class Wallets {
    */
   public getLastTransactionID(address: string): Promise<string> {
     return this.api.get(`wallet/${address}/last_tx`).then((response) => {
+      if (!response.ok) {
+        throw new Error(
+          `Could not getLastTransactionID. Received: ${response.data}. Status: ${response.status}, ${response.statusText}`
+        );
+      }
       return response.data;
     });
   }

@@ -1,5 +1,5 @@
 import * as chai from "chai";
-import { arweaveInstance } from "./_arweave";
+import { arweaveInstance, initInstance } from "./_arweave";
 
 const expect = chai.expect;
 
@@ -150,5 +150,27 @@ describe("Signature verification", function () {
     const badData = Uint8Array.from(data);
     badData[0] ^= 1;
     expect(await arweave.crypto.verify(jwk.n, badData, signature)).to.be.false;
+  });
+});
+
+describe("HTTP errors", function () {
+  it("should throw on HTTP errors instead of returning the error body", async function () {
+    const offline = initInstance({});
+    (offline.api as any).get = async () => ({
+      ok: false,
+      status: 400,
+      statusText: "Bad Request",
+      data: "Invalid address.",
+    });
+    for (const call of [
+      () => offline.wallets.getBalance("bad"),
+      () => offline.wallets.getLastTransactionID("bad"),
+      () => offline.network.getInfo(),
+      () => offline.network.getPeers(),
+    ]) {
+      const err = await call().catch((e) => e);
+      expect(err).to.be.instanceOf(Error);
+      expect(err.message).to.include("Status: 400");
+    }
   });
 });
