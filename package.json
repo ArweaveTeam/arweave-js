@@ -1,6 +1,6 @@
 {
   "name": "arweave",
-  "version": "2.1.1",
+  "version": "3.0.0",
   "description": "Arweave JS client library",
   "main": "./node/index.js",
   "react-native": "./node/index.js",
@@ -11,12 +11,12 @@
     "bundles"
   ],
   "scripts": {
-    "compile:node": "tsc --declaration -project tsconfig.node.json && resolve-tspaths -p tsconfig.node.json",
-    "compile:web": "tsc --declaration -project tsconfig.web.json && resolve-tspaths -p tsconfig.web.json",
+    "compile:node": "tsc --declaration -project tsconfig.node.json",
+    "compile:web": "tsc --declaration -project tsconfig.web.json",
     "bundle:web": "webpack --config-name web",
     "bundle:web-prod": "webpack --config-name web-prod",
     "profile:web": "webpack --config-name web --json > ./web.profile.json && webpack-bundle-analyzer ./web.profile.json",
-    "package": "mkdirp node web && ncp dist/node/common/ dist/node/node/ && ncp dist/node/node/ node && ncp dist/web/common/ dist/web/web/ && ncp dist/web/web/ web && tsc-alias -p tsconfig.web.json -f --dir web && npm run clean:dist",
+    "package": "ncp dist/node/common node && ncp dist/node/node node && ncp dist/web/common web && ncp dist/web/web web && tsc-alias -p tsconfig.web.json -f --dir web && npm run clean:dist",
     "build": "npm run clean && npm run compile:node && npm run compile:web && npm run package && npm run bundle:web && npm run bundle:web-prod",
     "clean:dist": "rimraf dist",
     "clean:package": "rimraf node web",
@@ -36,7 +36,6 @@
     ],
     "node-option": [
       "require=ts-node/register",
-      "require=tsconfig-paths/register",
       "no-experimental-strip-types",
       "experimental-fetch",
       "no-warnings"
@@ -71,23 +70,16 @@
     "@types/chai": "^4.3.1",
     "@types/mocha": "^10.0.1",
     "@types/node": "^26.6.10",
-    "buffer": "^6.0.3",
     "chai": "^4.3.6",
-    "crypto-browserify": "^3.12.0",
-    "mkdirp": "^1.0.4",
     "mocha": "^10.0.0",
     "ncp": "^2.0.0",
     "opener": "^1.5.2",
     "prettier": "^2.8.1",
-    "process": "^0.11.10",
-    "resolve-tspaths": "^0.6.0",
     "rimraf": "^3.0.2",
-    "stream-browserify": "^3.0.0",
     "terser-webpack-plugin": "^5.3.3",
     "ts-loader": "^9.3.0",
     "ts-node": "^10.8.0",
     "tsc-alias": "^1.9.2",
-    "tsconfig-paths": "^4.0.0",
     "typescript": "^6.0.3",
     "webpack": "^5.72.1",
     "webpack-bundle-analyzer": "^4.5.0",
@@ -101,7 +93,6 @@
     "node": ">=22"
   },
   "dependencies": {
-    "asn1.js": "^5.4.1",
     "bignumber.js": "^11.1.5"
   }
 }

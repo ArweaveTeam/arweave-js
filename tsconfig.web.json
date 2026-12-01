@@ -17,13 +17,8 @@
     "moduleResolution": "bundler",
     "rootDirs": ["src/common", "src/web"],
     "esModuleInterop": true,
-    "resolveJsonModule": true,
-    "ignoreDeprecations": "6.0",
-    "baseUrl": "src/common",
-    "paths": {
-      "@crypto/node-driver": ["lib/crypto/webcrypto-driver"]
-    }
+    "resolveJsonModule": true
   },
-  "include": ["src/modules.d.ts", "src/common", "src/web"],
-  "exclude": ["src/common/lib/crypto/node-driver.ts", "src/common/lib/crypto/pem.ts"]
+  "include": ["src/common", "src/web"],
+  "exclude": ["src/common/lib/crypto/node-driver.ts"]
 }

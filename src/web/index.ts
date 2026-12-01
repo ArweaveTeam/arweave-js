@@ -24,8 +24,8 @@ Arweave.init = function (apiConfig: ApiConfig = {}): Arweave {
     !location.hostname
   ) {
     return new Arweave({
-      ...apiConfig,
       ...defaults,
+      ...apiConfig,
     });
   }
 

@@ -104,7 +104,7 @@ export class TransactionUploader {
 
     // We have been trying for about an hour receiving an
     // error every time, so eventually bail.
-    if (this.totalErrors === 100) {
+    if (this.totalErrors >= 100) {
       throw new Error(
         `Unable to complete upload: ${this.lastResponseStatus}: ${this.lastResponseError}`
       );
@@ -169,6 +169,11 @@ export class TransactionUploader {
       if (FATAL_CHUNK_UPLOAD_ERRORS.includes(this.lastResponseError)) {
         throw new Error(
           `Fatal error uploading chunk ${this.chunkIndex}: ${this.lastResponseError}`
+        );
+      }
+      if (this.lastResponseStatus === 303) {
+        throw new Error(
+          `Fatal error uploading chunk ${this.chunkIndex}: 303, the node will not store this chunk. Upload via a gateway or a node that stores this part of the weave.`
         );
       }
     }

@@ -266,6 +266,14 @@ describe("Chunks", function () {
     );
   });
 
+  it("should reject an empty or truncated root", async function () {
+    for (const badRoot of [new Uint8Array(0), root.slice(0, 16)]) {
+      expect(await validatePath(badRoot, offset, 0, dataSize, path)).to.equal(
+        false
+      );
+    }
+  });
+
   it("should reject invalid path", async function () {
     const invalidPath = b64UrlToBuffer(
       "VUSdubFW2cTvvr5s6VGSU2oxftxma77bRvils5fqikdj4qnP8xEG2HQQKyZeZGW5b9WNFlmDRBTyTJ8NnHQD3tLHc2VwctfdrXbkUODANATrOP6p8RNlSNT50jMKdSKymG0M8yv9g3LCoPB4QXawcRP6q9X5u1nnI7GFMlyuxoC4p21zWi7v68f1r73wXHWdH76VgCNbt0lEUDg1pW8sYvi6pdwAdTNdQIcAhqkO2JBJ2Kwtlxemj4E6NMKg9wi2pQHt6CKlX3T5rQdVd0Tt8czxrkOUBAW9J8XGK9iSLoj4LWZl3z4cKIFyZH7iUgIzCu9Id8jIoO93lVdgaUa4RW"

@@ -4,13 +4,14 @@ Arweave JS is the JavaScript/TypeScript SDK for interacting with the Arweave net
 
 > **Notes:** 
 > 1. If you are planning to upload large batches of data transactions to the Arweave network, it is strongly advised that you use [@DHA-Team/ArBundles](https://github.com/DHA-Team/arbundles) instead of transactions with Arweave.js. You can read about bundles and their advantages on the [Arwiki](https://arwiki.wiki/#/en/bundles).
-> 2. When working with NodeJS a minimum version of 18+ is required. Bun/Deno not currently working.
+> 2. When working with NodeJS the latest LTS versions should be supported only. Bun/Deno should work, but are not tested against.
 
 - [Arweave JS](#arweave-js)
   - [Installation](#installation)
     - [NPM](#npm)
     - [Bundles](#bundles)
     - [ES Modules](#es-modules)
+    - [React Native](#react-native)
   - [Initialisation](#initialisation)
     - [NPM Node](#npm-node)
     - [NPM Web](#npm-web)
@@ -95,6 +96,26 @@ Nothing here requires a CDN. Both files can be served from your own origin — c
 }
 </script>
 ```
+
+### React Native
+arweave-js uses WebCrypto, which React Native doesn't provide, so add a polyfill that sets a global `crypto.subtle`, such as [react-native-quick-crypto](https://github.com/margelo/react-native-quick-crypto) (1.x, React Native 0.75+).
+
+The polyfill must be installed before arweave-js is imported, because arweave-js sets up its crypto when it loads. Imports run before the rest of a file, so install it in a separate file and import that first:
+
+```js
+// polyfills.js
+import { install } from 'react-native-quick-crypto';
+
+install();
+```
+
+```js
+// index.js
+import './polyfills';
+import Arweave from 'arweave';
+```
+
+arweave-js needs `crypto.subtle` (RSA-PSS, SHA-256 and SHA-384, PBKDF2 and AES-CBC), `crypto.getRandomValues`, `TextEncoder`, `TextDecoder`, `atob`, `btoa` and `BigInt`.
 
 ## Initialisation
 
@@ -420,7 +441,7 @@ while (!uploader.isComplete) {
 ```
 _**N.B.** The above code has been simplified and ignores potential errors._
 
-You can also submit transactions using `transactions.post()` which is suitable for small transactions or token transfers:
+`transactions.post()` uploads the whole transaction in one call. It uses the same chunked upload internally, so it works for any size; use the uploader instead when you want progress updates or the ability to resume. HTTP errors are returned as the response `status` rather than thrown:
 
 ```js
 let key = await arweave.wallets.generate();
@@ -437,7 +458,7 @@ const response = await arweave.transactions.post(transaction);
 console.log(response.status);
 // 200 : not to be confused with getStatus === 200, see note below**
 
-// HTTP response codes (200 - server received the transaction, 4XX - invalid transaction, 5XX - error)
+// HTTP response codes (200 - server received the transaction and all of its data, 4XX - invalid transaction, 5XX - error)
 ```
 
 **N.B.** 

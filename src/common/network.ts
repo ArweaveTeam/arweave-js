@@ -23,12 +23,22 @@ export default class Network {
 
   public getInfo(): Promise<NetworkInfoInterface> {
     return this.api.get(`info`).then((response) => {
+      if (!response.ok) {
+        throw new Error(
+          `Could not getInfo. Received: ${response.data}. Status: ${response.status}, ${response.statusText}`
+        );
+      }
       return response.data;
     });
   }
 
   public getPeers(): Promise<PeerList> {
     return this.api.get(`peers`).then((response) => {
+      if (!response.ok) {
+        throw new Error(
+          `Could not getPeers. Received: ${response.data}. Status: ${response.status}, ${response.statusText}`
+        );
+      }
       return response.data;
     });
   }
