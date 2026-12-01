@@ -76,7 +76,17 @@ describe("Wallets and keys", function () {
       [walletA, walletB],
       [walletB, walletA],
     ]) {
-      expect(wallet).to.have.all.keys("kty", "n", "e", "d", "p", "q", "dp", "dq", "qi");
+      expect(wallet).to.have.all.keys(
+        "kty",
+        "n",
+        "e",
+        "d",
+        "p",
+        "q",
+        "dp",
+        "dq",
+        "qi"
+      );
       expect(wallet.kty).to.equal("RSA");
       expect(wallet.e).to.equal("AQAB");
 

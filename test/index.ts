@@ -66,4 +66,3 @@ describe("Network Info", function () {
     expect(peers).to.be.an("array");
   });
 });
-

@@ -99,9 +99,9 @@ export default class WebCryptoDriver implements CryptoInterface {
       modulusLength,
       signature
     );
-    const saltLengths = [
-      ...new Set([recovered, 0, 32, maxSaltLength]),
-    ].filter((length): length is number => length !== undefined && length >= 0);
+    const saltLengths = [...new Set([recovered, 0, 32, maxSaltLength])].filter(
+      (length): length is number => length !== undefined && length >= 0
+    );
 
     for (const saltLength of saltLengths) {
       const valid = await this.driver.verify(

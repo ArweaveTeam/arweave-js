@@ -20,10 +20,14 @@ export function jwkTopem(jwk: any): string {
   });
 
   // RSAPrivateKey starts with version 0 (two-prime).
-  const der = derSequence(isPrivate ? [derInteger(new Uint8Array([0])), ...ints] : ints);
+  const der = derSequence(
+    isPrivate ? [derInteger(new Uint8Array([0])), ...ints] : ints
+  );
 
   const type = isPrivate ? "PRIVATE" : "PUBLIC";
-  const body = bufferTob64(der).match(/.{1,64}/g)!.join("\n");
+  const body = bufferTob64(der)
+    .match(/.{1,64}/g)!
+    .join("\n");
   return `-----BEGIN RSA ${type} KEY-----\n${body}\n-----END RSA ${type} KEY-----\n`;
 }
 
@@ -41,10 +45,18 @@ function derInteger(bytes: Uint8Array): Uint8Array {
   let value = bytes.subarray(start);
   if (value.length === 0) value = new Uint8Array([0]);
   if (value[0] & 0x80) value = concatBuffers([new Uint8Array([0]), value]);
-  return concatBuffers([new Uint8Array([0x02]), derLength(value.length), value]);
+  return concatBuffers([
+    new Uint8Array([0x02]),
+    derLength(value.length),
+    value,
+  ]);
 }
 
 function derSequence(items: Uint8Array[]): Uint8Array {
   const content = concatBuffers(items);
-  return concatBuffers([new Uint8Array([0x30]), derLength(content.length), content]);
+  return concatBuffers([
+    new Uint8Array([0x30]),
+    derLength(content.length),
+    content,
+  ]);
 }

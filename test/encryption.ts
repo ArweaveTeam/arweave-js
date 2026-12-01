@@ -74,7 +74,9 @@ describe("Encryption", function () {
         key,
         salt
       );
-      expect(arweave.utils.bufferToString(decrypted)).to.equal(fixture.plaintext);
+      expect(arweave.utils.bufferToString(decrypted)).to.equal(
+        fixture.plaintext
+      );
     }
   });
 
@@ -106,7 +108,10 @@ describe("Encryption", function () {
       );
       expect(arweave.utils.bufferToString(fromOld)).to.equal(plaintext);
 
-      const reencrypted = await arweave.crypto.encrypt(data, fixture.passphrase);
+      const reencrypted = await arweave.crypto.encrypt(
+        data,
+        fixture.passphrase
+      );
       expect(reencrypted).to.have.lengthOf(expectedLength);
       const roundTrip = await arweave.crypto.decrypt(
         reencrypted,

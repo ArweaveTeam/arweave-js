@@ -102,7 +102,10 @@ export default class Api {
     // timeout covers waiting for headers only; a caller's own signal replaces it
     const controller = new AbortController();
     const timer = setTimeout(
-      () => controller.abort(new Error(`Request timed out after ${this.config.timeout}ms`)),
+      () =>
+        controller.abort(
+          new Error(`Request timed out after ${this.config.timeout}ms`)
+        ),
       this.config.timeout
     );
 

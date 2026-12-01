@@ -114,9 +114,9 @@ export class TransactionUploader {
       this.lastResponseError === ""
         ? 0
         : Math.max(
-          this.lastRequestTimeEnd + ERROR_DELAY - Date.now(),
-          ERROR_DELAY
-        );
+            this.lastRequestTimeEnd + ERROR_DELAY - Date.now(),
+            ERROR_DELAY
+          );
 
     if (delay > 0) {
       // Jitter delay bcoz networks, subtract up to 30% from 40 seconds
