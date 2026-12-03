@@ -1,3 +1,9 @@
 {
-    "extends": "./tsconfig.node"
+  "extends": "./tsconfig.node.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": ".",
+    "types": ["node", "mocha"]
+  },
+  "include": ["src/common", "src/node", "test/*.ts", "test/common", "build.ts"]
 }

@@ -15,7 +15,7 @@
     "clean": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON build.ts --clean",
     "profile:web": "esbuild web/index.js --bundle --minify --format=iife --target=es2022 --analyze --outfile=dist/web.profile.js",
     "prepublishOnly": "npm run build",
-    "test": "mocha test/*.ts test/common/lib/utils.ts && echo \"NOW RUN => 'npm run test:web' <= \" ",
+    "test": "tsc -p tsconfig.json && mocha test/*.ts test/common/lib/utils.ts && echo \"NOW RUN => 'npm run test:web' <= \" ",
     "test:web": "npm run build && tsc --noEmit -p tsconfig.webtests.json && esbuild test/web/web.ts --bundle --format=iife --target=es2022 --outfile=bundles/webtests.bundle.js && opener test/web/web.html",
     "prettier:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
     "prettier:write": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
@@ -27,9 +27,7 @@
       "ts"
     ],
     "node-option": [
-      "require=ts-node/register",
-      "no-experimental-strip-types",
-      "experimental-fetch",
+      "import=tsx",
       "no-warnings"
     ]
   },
@@ -67,8 +65,8 @@
     "mocha": "^10.0.0",
     "opener": "^1.5.2",
     "prettier": "^2.8.1",
-    "ts-node": "^10.8.0",
     "tsc-alias": "^1.9.2",
+    "tsx": "^4.23.15",
     "typescript": "^6.0.3"
   },
   "engines": {
