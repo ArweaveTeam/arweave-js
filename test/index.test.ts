@@ -7,7 +7,7 @@ import { Silo } from "arweave/node/silo.js";
 import { Transactions } from "arweave/node/transactions.js";
 import { Wallets } from "arweave/node/wallets.js";
 
-import { arweaveInstance, initInstance } from "./_arweave.ts";
+import { arweaveInstance, initInstance } from "./_instance.ts";
 
 const { expect } = chai;
 

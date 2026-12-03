@@ -2,7 +2,7 @@ import chai from "chai";
 import { describe, it } from "node:test";
 import * as crypto from "crypto";
 import { Transaction } from "arweave/node/lib/transaction.js";
-import { arweaveInstance, initInstance } from "./_arweave.ts";
+import { arweaveInstance, initInstance } from "./_instance.ts";
 import jwk from "./fixtures/arweave-keyfile-fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw.json" with { type: "json" };
 import unsignedV2TxFixture from "./fixtures/unsigned_v2_tx.json" with { type: "json" };
 import signedV2TxFixture from "./fixtures/signed_v2_tx.json" with { type: "json" };

@@ -1,7 +1,7 @@
 import chai from "chai";
 import { describe, it } from "node:test";
 import { readFileSync } from "fs";
-import { arweaveInstance } from "./_arweave.ts";
+import { arweaveInstance } from "./_instance.ts";
 
 const { expect } = chai;
 

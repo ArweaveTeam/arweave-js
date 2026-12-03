@@ -14,7 +14,7 @@ import {
 } from "arweave/node/lib/merkle.js";
 import { readFileSync } from "fs";
 import { randomBytes } from "crypto";
-import { arweaveInstance } from "./_arweave.ts";
+import { arweaveInstance } from "./_instance.ts";
 
 const { expect } = chai;
 

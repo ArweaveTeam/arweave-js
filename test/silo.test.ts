@@ -1,7 +1,7 @@
 import chai from "chai";
 import { describe, it } from "node:test";
 import { SiloResource } from "arweave/node/silo.js";
-import { arweaveInstance } from "./_arweave.ts";
+import { arweaveInstance } from "./_instance.ts";
 
 const { expect } = chai;
 

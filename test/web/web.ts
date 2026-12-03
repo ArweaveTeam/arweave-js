@@ -1,7 +1,7 @@
 import * as chai from "chai";
 import Arweave from "../../web";
 import { bufferToString, stringToBuffer } from "../../src/common/lib/utils";
-import "../common/lib/utils";
+import "../common/lib/utils.test";
 import signedV1TxFixture from "../fixtures/signed_v1_tx.json";
 
 const expect = chai.expect;

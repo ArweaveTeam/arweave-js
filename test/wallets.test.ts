@@ -1,6 +1,6 @@
 import chai from "chai";
 import { describe, it } from "node:test";
-import { arweaveInstance, initInstance } from "./_arweave.ts";
+import { arweaveInstance, initInstance } from "./_instance.ts";
 import jwk from "./fixtures/arweave-keyfile-fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw.json" with { type: "json" };
 import fixture from "./fixtures/node_driver_crypto.json" with { type: "json" };
 

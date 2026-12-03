@@ -1,3 +1,9 @@
+/**
+ * npm test                      # typecheck, build, pack, install, node --test
+ * npm test -- --no-build        # fast loop for test-only edits
+ * npm test -- --keep            # leave the consumer project for inspection
+ * npm run test:web              # browser suite, still running utils.test.ts
+ */
 import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -56,7 +62,7 @@ try {
   step("node --test");
   const { status } = spawnSync(
     process.execPath,
-    ["--test", "test/[!_]*.ts", "test/common/**/*.ts"],
+    ["--test", "test/**/*.test.ts"],
     { cwd: tmp, stdio: "inherit" }
   );
   process.exitCode = status ?? 1;

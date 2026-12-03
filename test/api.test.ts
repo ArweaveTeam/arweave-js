@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { createServer } from "http";
 import type { AddressInfo } from "net";
 import { Api } from "arweave/node/lib/api.js";
-import { arweaveInstance } from "./_arweave.ts";
+import { arweaveInstance } from "./_instance.ts";
 
 const { expect } = chai;
 const arweave = arweaveInstance();

@@ -1,7 +1,7 @@
 import chai from "chai";
 import { describe, it } from "node:test";
 import * as crypto from "crypto";
-import { arweaveInstance } from "./_arweave.ts";
+import { arweaveInstance } from "./_instance.ts";
 import fixture from "./fixtures/node_driver_crypto.json" with { type: "json" };
 
 const { expect } = chai;
