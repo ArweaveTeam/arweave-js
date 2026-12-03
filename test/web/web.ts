@@ -6,8 +6,6 @@ import signedV1TxFixture from "../fixtures/signed_v1_tx.json";
 
 const expect = chai.expect;
 
-let globals = global as any;
-
 //@ts-ignore
 const arweave: Arweave = self.Arweave.init({
   host: "arweave.net",

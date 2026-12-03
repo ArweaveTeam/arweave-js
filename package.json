@@ -11,20 +11,12 @@
     "bundles"
   ],
   "scripts": {
-    "compile:node": "tsc --declaration -project tsconfig.node.json",
-    "compile:web": "tsc --declaration -project tsconfig.web.json",
-    "bundle:web": "webpack --config-name web",
-    "bundle:web-prod": "webpack --config-name web-prod",
-    "profile:web": "webpack --config-name web --json > ./web.profile.json && webpack-bundle-analyzer ./web.profile.json",
-    "package": "ncp dist/node/common node && ncp dist/node/node node && ncp dist/web/common web && ncp dist/web/web web && tsc-alias -p tsconfig.web.json -f --dir web && npm run clean:dist",
-    "build": "npm run clean && npm run compile:node && npm run compile:web && npm run package && npm run bundle:web && npm run bundle:web-prod",
-    "clean:dist": "rimraf dist",
-    "clean:package": "rimraf node web",
-    "clean:bundle": "rimraf bundles",
-    "clean": "npm run clean:dist && npm run clean:package && npm  run clean:bundle",
-    "prepublishOnly": "npm run clean && npm run build",
-    "test": "mocha test/*.ts test/common/lib/utils.ts && echo \"NOW RUN => 'npm run test:web' <= \" ",
-    "test:web": "npm run bundle:web && webpack --config-name web-tests && opener test/web/web.html",
+    "build": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON build.ts",
+    "clean": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON build.ts --clean",
+    "profile:web": "esbuild web/index.js --bundle --minify --format=iife --target=es2022 --analyze --outfile=dist/web.profile.js",
+    "prepublishOnly": "npm run build",
+    "test": "tsc -p tsconfig.json && mocha test/*.ts test/common/lib/utils.ts && echo \"NOW RUN => 'npm run test:web' <= \" ",
+    "test:web": "npm run build && tsc --noEmit -p tsconfig.webtests.json && esbuild test/web/web.ts --bundle --format=iife --target=es2022 --outfile=bundles/webtests.bundle.js && opener test/web/web.html",
     "prettier:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
     "prettier:write": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "version": "npm run prettier:write && git add -A src && git add -A test",
@@ -35,9 +27,7 @@
       "ts"
     ],
     "node-option": [
-      "require=ts-node/register",
-      "no-experimental-strip-types",
-      "experimental-fetch",
+      "import=tsx",
       "no-warnings"
     ]
   },
@@ -71,23 +61,13 @@
     "@types/mocha": "^10.0.1",
     "@types/node": "^26.6.10",
     "chai": "^4.3.6",
+    "esbuild": "^0.28.2",
     "mocha": "^10.0.0",
-    "ncp": "^2.0.0",
     "opener": "^1.5.2",
     "prettier": "^2.8.1",
-    "rimraf": "^3.0.2",
-    "terser-webpack-plugin": "^5.3.3",
-    "ts-loader": "^9.3.0",
-    "ts-node": "^10.8.0",
     "tsc-alias": "^1.9.2",
-    "typescript": "^6.0.3",
-    "webpack": "^5.72.1",
-    "webpack-bundle-analyzer": "^4.5.0",
-    "webpack-cli": "^4.9.2"
-  },
-  "targets": {
-    "chrome": "124",
-    "node": "22"
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3"
   },
   "engines": {
     "node": ">=22"
