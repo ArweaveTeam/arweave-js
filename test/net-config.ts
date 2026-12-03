@@ -1,11 +1,13 @@
-import { expect } from "chai";
-import {} from "mocha";
-import { getDefaultConfig } from "../src/web/net-config";
+import chai from "chai";
+import { describe, it } from "node:test";
+import { getDefaultConfig } from "arweave/web/net-config.js";
+
+const { expect } = chai;
 
 describe("Net Config", function () {
-  this.timeout(2_000);
+  const timeout = 2_000;
 
-  it("should detect localhost dev environment", async function () {
+  it("should detect localhost dev environment", { timeout }, async function () {
     const file = getDefaultConfig("file", "");
     expect(file.protocol).equal("https");
     expect(file.host).equal("arweave.net");
@@ -24,7 +26,7 @@ describe("Net Config", function () {
     expect(ipv6.port).equal(443);
   });
 
-  it("should remove first subdomain when appropriate", async () => {
+  it("should remove first subdomain when appropriate", { timeout }, async () => {
     const subdomain = getDefaultConfig("https", "arnsname.example.com");
     expect(subdomain.protocol).equal("https");
     expect(subdomain.host).equal("example.com");
@@ -38,7 +40,7 @@ describe("Net Config", function () {
     expect(generated.port).undefined;
   });
 
-  it("should let ip addresses pass through", async () => {
+  it("should let ip addresses pass through", { timeout }, async () => {
     const ipv4 = getDefaultConfig("https", "123.123.123.123");
     expect(ipv4.protocol).equal("https");
     expect(ipv4.host).equal("123.123.123.123");

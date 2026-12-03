@@ -1,21 +1,22 @@
-import * as chai from "chai";
-import Api from "../src/common/lib/api";
-import WebCryptoDriver from "../src/common/lib/crypto/webcrypto-driver";
-import Network from "../src/common/network";
-import Silo from "../src/common/silo";
-import Transactions from "../src/common/transactions";
-import Wallets from "../src/common/wallets";
+import chai from "chai";
+import { describe, it } from "node:test";
+import { Api } from "arweave/node/lib/api.js";
+import { WebCryptoDriver } from "arweave/node/lib/crypto/webcrypto-driver.js";
+import { Network } from "arweave/node/network.js";
+import { Silo } from "arweave/node/silo.js";
+import { Transactions } from "arweave/node/transactions.js";
+import { Wallets } from "arweave/node/wallets.js";
 
-import { arweaveInstance, initInstance } from "./_arweave";
+import { arweaveInstance, initInstance } from "./_arweave.ts";
 
-const expect = chai.expect;
+const { expect } = chai;
 
 const arweave = arweaveInstance();
 
 describe("Initialization", function () {
-  this.timeout(100000);
+  const timeout = 100000;
 
-  it("should have components", function () {
+  it("should have components", { timeout }, function () {
     expect(arweave.api).to.be.an.instanceOf(Api);
 
     expect(arweave.transactions).to.be.an.instanceOf(Transactions);
@@ -29,14 +30,14 @@ describe("Initialization", function () {
     expect(arweave.silo).to.be.an.instanceOf(Silo);
   });
 
-  it("should handle default ports", function () {
+  it("should handle default ports", { timeout }, function () {
     expect(initInstance({ port: 1234 }).api.config.port).to.equal(1234);
     expect(initInstance({ protocol: "http" }).api.config.port).to.equal(80);
     expect(initInstance({ protocol: "https" }).api.config.port).to.equal(443);
     expect(initInstance({}).api.config.port).to.equal(80);
   });
 
-  it("should handle the default host", function () {
+  it("should handle the default host", { timeout }, function () {
     expect(initInstance({}).api.config.host).to.equal("127.0.0.1");
     expect(
       initInstance({ host: "specific-host.example" }).api.config.host
@@ -45,9 +46,7 @@ describe("Initialization", function () {
 });
 
 describe("Network Info", function () {
-  it("should get network info", async function () {
-    this.timeout(10000);
-
+  it("should get network info", { timeout: 10000 }, async function () {
     const info = await arweave.network.getInfo();
     const peers = await arweave.network.getPeers();
 

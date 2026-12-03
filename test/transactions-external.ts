@@ -1,5 +1,8 @@
-import { expect } from "chai";
-import { arweaveInstance } from "./_arweave";
+import chai from "chai";
+import { describe, it } from "node:test";
+import { arweaveInstance } from "./_arweave.ts";
+
+const { expect } = chai;
 
 const arweave = arweaveInstance();
 
@@ -9,9 +12,7 @@ const digestRegex = /^[a-z0-9-_]{43}$/i;
 const externalTransaction = "DheCVCoV7HcZHu5qxQUAlJJRYdfeOkP4oVgFJok2pWg";
 
 describe("External Transactions", function () {
-  it("should verify transactions created without arweave-js", async function () {
-    this.timeout(10000);
-
+  it("should verify transactions created without arweave-js", { timeout: 10000 }, async function () {
     // get the transaction created externally
     const transaction = await arweave.transactions.get(
       "DheCVCoV7HcZHu5qxQUAlJJRYdfeOkP4oVgFJok2pWg"

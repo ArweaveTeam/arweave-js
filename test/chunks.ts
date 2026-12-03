@@ -1,5 +1,6 @@
-import * as chai from "chai";
-import { b64UrlToBuffer, bufferTob64Url } from "../src/common/lib/utils";
+import chai from "chai";
+import { describe, it } from "node:test";
+import { b64UrlToBuffer, bufferTob64Url } from "arweave/node/lib/utils.js";
 import {
   validatePath,
   generateTree,
@@ -10,12 +11,12 @@ import {
   MIN_CHUNK_SIZE,
   intToBuffer,
   bufferToInt,
-} from "../src/common/lib/merkle";
+} from "arweave/node/lib/merkle.js";
 import { readFileSync } from "fs";
 import { randomBytes } from "crypto";
-import { arweaveInstance } from "./_arweave";
+import { arweaveInstance } from "./_arweave.ts";
 
-const expect = chai.expect;
+const { expect } = chai;
 
 const rootB64Url = "t-GCOnjPWxdox950JsrFMu3nzOE4RktXpMcIlkqSUTw";
 const root = b64UrlToBuffer(rootB64Url);
@@ -27,13 +28,12 @@ const offset = 262143;
 const dataSize = 836907;
 
 describe("Chunks", function () {
-  this.timeout(10000);
+  const timeout = 10000;
 
-  const data = readFileSync("./test/rebar3");
+  const data = readFileSync(new URL("./rebar3", import.meta.url));
 
-  it("should validate all chunks from 1Mb.bin test file", async function () {
-    // this.timeout(5000);
-    const data = readFileSync("./test/fixtures/1mb.bin");
+  it("should validate all chunks from 1Mb.bin test file", { timeout }, async function () {
+    const data = readFileSync(new URL("./fixtures/1mb.bin", import.meta.url));
 
     const key = await arweaveInstance().wallets.generate();
     const tx = await arweaveInstance().createTransaction(
@@ -60,9 +60,8 @@ describe("Chunks", function () {
     }
   });
 
-  it("should validate all chunks from lotsofdata.bin test file", async function () {
-    // this.timeout(5000);
-    const data = readFileSync("./test/fixtures/lotsofdata.bin");
+  it("should validate all chunks from lotsofdata.bin test file", { timeout }, async function () {
+    const data = readFileSync(new URL("./fixtures/lotsofdata.bin", import.meta.url));
 
     const key = await arweaveInstance().wallets.generate();
     const tx = await arweaveInstance().createTransaction(
@@ -89,8 +88,7 @@ describe("Chunks", function () {
     }
   });
 
-  it("should convert ints to buffers and back up to Number.MAX_SAFE_INTEGER", async function () {
-    this.timeout(20000);
+  it("should convert ints to buffers and back up to Number.MAX_SAFE_INTEGER", { timeout: 20000 }, async function () {
     // we cant test every number :)
     for (let i = 0; i < 1024 * 1024; i++) {
       const buf = intToBuffer(i);
@@ -107,8 +105,7 @@ describe("Chunks", function () {
     );
   });
 
-  it("should infer the end offset when validating a chunk proof", async function () {
-    // this.timeout(5000);
+  it("should infer the end offset when validating a chunk proof", { timeout }, async function () {
     const key = await arweaveInstance().wallets.generate();
     const data = randomBytes(256 * 1024 * 3 - 128);
     const tx = await arweaveInstance().createTransaction(
@@ -137,8 +134,7 @@ describe("Chunks", function () {
     expect(validatedChunk).to.be.ok;
   });
 
-  it("should fail to validate a chunk proof when the offset is not within the chunk", async function () {
-    // this.timeout(5000);
+  it("should fail to validate a chunk proof when the offset is not within the chunk", { timeout }, async function () {
     const key = await arweaveInstance().wallets.generate();
     const data = randomBytes(256 * 1024 + 256 * 50);
     const tx = await arweaveInstance().createTransaction(
@@ -160,8 +156,7 @@ describe("Chunks", function () {
     expect(validatedChunk).to.be.equal(false);
   });
 
-  it("should infer the chunk size when validating a chunk proof", async function () {
-    // this.timeout(5000);
+  it("should infer the chunk size when validating a chunk proof", { timeout }, async function () {
     const key = await arweaveInstance().wallets.generate();
     const data = randomBytes(256 * 1024 * 2 - 128);
     const tx = await arweaveInstance().createTransaction(
@@ -191,19 +186,19 @@ describe("Chunks", function () {
     expect(validatedChunk).to.be.ok;
   });
 
-  it("should build a tree with a valid root", async function () {
+  it("should build a tree with a valid root", { timeout }, async function () {
     const rootNode = await generateTree(data);
 
     expect(bufferTob64Url(rootNode.id)).to.equal(rootB64Url);
   });
 
-  it("should build valid proofs from tree", async function () {
+  it("should build valid proofs from tree", { timeout }, async function () {
     const rootNode = await generateTree(data);
     const proofs = await generateProofs(rootNode);
     expect(bufferTob64Url(proofs[0].proof)).to.equal(pathB64Url);
   });
 
-  it("should validate own proofs and reject invalid verification parameters", async function () {
+  it("should validate own proofs and reject invalid verification parameters", { timeout }, async function () {
     const rootNode = await generateTree(data);
     const rootHash = await computeRootHash(data);
     const proofs = await generateProofs(rootNode);
@@ -253,11 +248,11 @@ describe("Chunks", function () {
     expect(didValidateWithInvalidInputB).to.equal(false);
   });
 
-  it("should validate a valid data path against a valid data root", async function () {
+  it("should validate a valid data path against a valid data root", { timeout }, async function () {
     expect(await validatePath(root, offset, 0, dataSize, path)).to.be.ok;
   });
 
-  it("should reject invalid root", async function () {
+  it("should reject invalid root", { timeout }, async function () {
     const invalidRoot = b64UrlToBuffer(
       "lX5K7gAUlIMt2hYYkoXVrjmVMnnjF6P6c5sov6mPqCm"
     );
@@ -266,7 +261,7 @@ describe("Chunks", function () {
     );
   });
 
-  it("should reject an empty or truncated root", async function () {
+  it("should reject an empty or truncated root", { timeout }, async function () {
     for (const badRoot of [new Uint8Array(0), root.slice(0, 16)]) {
       expect(await validatePath(badRoot, offset, 0, dataSize, path)).to.equal(
         false
@@ -274,7 +269,7 @@ describe("Chunks", function () {
     }
   });
 
-  it("should reject invalid path", async function () {
+  it("should reject invalid path", { timeout }, async function () {
     const invalidPath = b64UrlToBuffer(
       "VUSdubFW2cTvvr5s6VGSU2oxftxma77bRvils5fqikdj4qnP8xEG2HQQKyZeZGW5b9WNFlmDRBTyTJ8NnHQD3tLHc2VwctfdrXbkUODANATrOP6p8RNlSNT50jMKdSKymG0M8yv9g3LCoPB4QXawcRP6q9X5u1nnI7GFMlyuxoC4p21zWi7v68f1r73wXHWdH76VgCNbt0lEUDg1pW8sYvi6pdwAdTNdQIcAhqkO2JBJ2Kwtlxemj4E6NMKg9wi2pQHt6CKlX3T5rQdVd0Tt8czxrkOUBAW9J8XGK9iSLoj4LWZl3z4cKIFyZH7iUgIzCu9Id8jIoO93lVdgaUa4RW"
     );
@@ -284,7 +279,7 @@ describe("Chunks", function () {
     );
   });
 
-  it("should split multiples of MAX_CHUNK_SIZE with one extra zero-length chunk", async function () {
+  it("should split multiples of MAX_CHUNK_SIZE with one extra zero-length chunk", { timeout }, async function () {
     const data = randomBytes(MAX_CHUNK_SIZE * 4);
     const chunks = await chunkData(data);
     expect(chunks.length).to.equal(5);
@@ -299,7 +294,7 @@ describe("Chunks", function () {
     });
   });
 
-  it("should adjust the last two chunks to avoid chunks under MIN_CHUNK_SIZE", async function () {
+  it("should adjust the last two chunks to avoid chunks under MIN_CHUNK_SIZE", { timeout }, async function () {
     const data = randomBytes(MAX_CHUNK_SIZE + MIN_CHUNK_SIZE - 1);
     const chunks = await chunkData(data);
     expect(chunks.length).to.equal(2);

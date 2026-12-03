@@ -1,10 +1,11 @@
-import * as chai from "chai";
+import chai from "chai";
+import { describe, it } from "node:test";
 import { createPrivateKey, createPublicKey, generateKeyPairSync } from "crypto";
-import { jwkTopem } from "../src/common/lib/crypto/pem";
-import NodeCryptoDriver from "../src/common/lib/crypto/node-driver";
+import { jwkTopem } from "arweave/node/lib/crypto/pem.js";
+import { NodeCryptoDriver } from "arweave/node/lib/crypto/node-driver.js";
+import jwk from "./fixtures/arweave-keyfile-fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw.json" with { type: "json" };
 
-const expect = chai.expect;
-const jwk = require("./fixtures/arweave-keyfile-fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw.json");
+const { expect } = chai;
 
 // Node's own PKCS#1 encoder is the reference.
 const nodePrivatePem = (k: any) =>

@@ -1,13 +1,15 @@
-import * as chai from "chai";
+import chai from "chai";
+import { describe, it } from "node:test";
 import * as crypto from "crypto";
-import { arweaveInstance } from "./_arweave";
+import { arweaveInstance } from "./_arweave.ts";
+import fixture from "./fixtures/node_driver_crypto.json" with { type: "json" };
 
-const expect = chai.expect;
+const { expect } = chai;
 
 const arweave = arweaveInstance();
 describe("Encryption", function () {
-  this.timeout(10000);
-  it("should encrypt and decrypt using key round trip", async function () {
+  const timeout = 10000;
+  it("should encrypt and decrypt using key round trip", { timeout }, async function () {
     const text = "some data to encrypt";
 
     const data = Buffer.from(text);
@@ -23,7 +25,7 @@ describe("Encryption", function () {
     expect(arweave.utils.bufferToString(decrypted)).to.equal(text);
   });
 
-  it("should encrypt and decrypt using passphrase round trip", async function () {
+  it("should encrypt and decrypt using passphrase round trip", { timeout }, async function () {
     const text = "some data to encrypt";
 
     const data = Buffer.from(text);
@@ -39,7 +41,7 @@ describe("Encryption", function () {
     expect(arweave.utils.bufferToString(decrypted)).to.equal(text);
   });
 
-  it("should encrypt and decrypt using passphrase round trip and a salt", async function () {
+  it("should encrypt and decrypt using passphrase round trip and a salt", { timeout }, async function () {
     const text = "some data to encrypt";
 
     const data = Buffer.from(text);
@@ -59,8 +61,7 @@ describe("Encryption", function () {
     expect(arweave.utils.bufferToString(decrypted)).to.equal(text);
   });
 
-  it("should decrypt data encrypted by the node:crypto driver", async function () {
-    const fixture = require("./fixtures/node_driver_crypto.json");
+  it("should decrypt data encrypted by the node:crypto driver", { timeout }, async function () {
     const keyBytes = new Uint8Array(32).map((_, i) => i);
     const cases: [string, string | Uint8Array, string?][] = [
       [fixture.encrypted.passphrase, fixture.passphrase],
@@ -80,8 +81,8 @@ describe("Encryption", function () {
     }
   });
 
-  it("should decrypt node:crypto data with a non-ASCII passphrase and salt", async function () {
-    const { unicode } = require("./fixtures/node_driver_crypto.json");
+  it("should decrypt node:crypto data with a non-ASCII passphrase and salt", { timeout }, async function () {
+    const { unicode } = fixture;
 
     const decrypted = await arweave.crypto.decrypt(
       arweave.utils.b64UrlToBuffer(unicode.encrypted),
@@ -94,9 +95,7 @@ describe("Encryption", function () {
     );
   });
 
-  it("should handle empty and block-aligned data like node:crypto", async function () {
-    const fixture = require("./fixtures/node_driver_crypto.json");
-
+  it("should handle empty and block-aligned data like node:crypto", { timeout }, async function () {
     for (const { plaintext, encrypted } of fixture.sizes) {
       const data = arweave.utils.stringToBuffer(plaintext);
       // 16-byte IV, then PKCS#7 always adds 1–16 bytes of padding
@@ -121,7 +120,7 @@ describe("Encryption", function () {
     }
   });
 
-  it("should encrypt string data as UTF-8, like the node:crypto driver", async function () {
+  it("should encrypt string data as UTF-8, like the node:crypto driver", { timeout }, async function () {
     const text = "some data to encrypt ✓";
 
     // Not allowed by the types, but plain JS callers relied on it
@@ -131,7 +130,7 @@ describe("Encryption", function () {
     expect(arweave.utils.bufferToString(decrypted)).to.equal(text);
   });
 
-  it("should use a random IV for every encryption", async function () {
+  it("should use a random IV for every encryption", { timeout }, async function () {
     const data = arweave.utils.stringToBuffer("some data to encrypt");
 
     const a = await arweave.crypto.encrypt(data, "super-secret-password");
@@ -148,8 +147,7 @@ describe("Encryption", function () {
   // AES-CBC has no integrity check: a wrong key only fails when the padding
   // comes out invalid. About 1 in 400 wrong keys decrypt to garbage instead of
   // throwing. This fixed passphrase is one that throws.
-  it("should throw for a wrong passphrase", async function () {
-    const fixture = require("./fixtures/node_driver_crypto.json");
+  it("should throw for a wrong passphrase", { timeout }, async function () {
     const encrypted = arweave.utils.b64UrlToBuffer(
       fixture.encrypted.passphrase
     );

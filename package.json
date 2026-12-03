@@ -15,21 +15,12 @@
     "clean": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON build.ts --clean",
     "profile:web": "esbuild web/index.js --bundle --minify --format=iife --target=es2022 --analyze --outfile=dist/web.profile.js",
     "prepublishOnly": "npm run build",
-    "test": "tsc -p tsconfig.json && mocha test/*.ts test/common/lib/utils.ts && echo \"NOW RUN => 'npm run test:web' <= \" ",
-    "test:web": "npm run build && tsc --noEmit -p tsconfig.webtests.json && esbuild test/web/web.ts --bundle --format=iife --target=es2022 --outfile=bundles/webtests.bundle.js && opener test/web/web.html",
+    "test": "tsc -p tsconfig.json && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON test-package.ts",
+    "test:web": "npm run build && tsc --noEmit -p tsconfig.webtests.json && esbuild test/web/web.ts --bundle --format=iife --target=es2022 --alias:node:test=./test/web/mocha-shim.ts --alias:arweave/node=./web --outfile=bundles/webtests.bundle.js && opener test/web/web.html",
     "prettier:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
     "prettier:write": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "version": "npm run prettier:write && git add -A src && git add -A test",
     "postversion": "git push && git push --tags"
-  },
-  "mocha": {
-    "extension": [
-      "ts"
-    ],
-    "node-option": [
-      "import=tsx",
-      "no-warnings"
-    ]
   },
   "repository": {
     "type": "git",
@@ -62,11 +53,9 @@
     "@types/node": "^26.6.10",
     "chai": "^4.3.6",
     "esbuild": "^0.28.2",
-    "mocha": "^10.0.0",
     "opener": "^1.5.2",
     "prettier": "^2.8.1",
     "tsc-alias": "^1.9.2",
-    "tsx": "^4.23.15",
     "typescript": "^6.0.3"
   },
   "engines": {

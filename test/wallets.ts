@@ -1,7 +1,10 @@
-import * as chai from "chai";
-import { arweaveInstance, initInstance } from "./_arweave";
+import chai from "chai";
+import { describe, it } from "node:test";
+import { arweaveInstance, initInstance } from "./_arweave.ts";
+import jwk from "./fixtures/arweave-keyfile-fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw.json" with { type: "json" };
+import fixture from "./fixtures/node_driver_crypto.json" with { type: "json" };
 
-const expect = chai.expect;
+const { expect } = chai;
 
 const arweave = arweaveInstance();
 
@@ -11,8 +14,8 @@ const liveAddress = "9_666Wkk2GzL0LGd3xhb0jY7HqNy71BaV4sULQlJsBQ";
 const liveTxid = "CE-1SFiXqWUEu0aSTebE6LC0-5JBAc3IAehYGwdF5iI";
 
 describe("Wallets and keys", function () {
-  this.timeout(20000);
-  it("should generate valid JWKs", async function () {
+  const timeout = 20000;
+  it("should generate valid JWKs", { timeout }, async function () {
     const walletA = await arweave.wallets.generate();
     const walletB = await arweave.wallets.generate();
 
@@ -68,7 +71,7 @@ describe("Wallets and keys", function () {
     expect(arweave.utils.b64UrlToBuffer(walletB.n).byteLength).eq(4096 / 8);
   });
 
-  it("should get wallet info", async function () {
+  it("should get wallet info", { timeout }, async function () {
     const wallet = await arweave.wallets.generate();
 
     const address = await arweave.wallets.jwkToAddress(wallet);
@@ -98,9 +101,7 @@ describe("Wallets and keys", function () {
     expect(lastTxB).to.equal(liveTxid);
   });
 
-  it("Should resolve JWK to address", async function () {
-    const jwk = require("./fixtures/arweave-keyfile-fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw.json");
-
+  it("Should resolve JWK to address", { timeout }, async function () {
     const address = await arweave.wallets.jwkToAddress(jwk);
 
     expect(address)
@@ -108,9 +109,7 @@ describe("Wallets and keys", function () {
       .and.equal("fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw");
   });
 
-  it("Should resolve public key to address", async function () {
-    const jwk = require("./fixtures/arweave-keyfile-fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw.json");
-
+  it("Should resolve public key to address", { timeout }, async function () {
     const address = await arweave.wallets.ownerToAddress(jwk.n);
 
     expect(address)
@@ -120,12 +119,10 @@ describe("Wallets and keys", function () {
 });
 
 describe("Signature verification", function () {
-  this.timeout(20000);
-  const jwk = require("./fixtures/arweave-keyfile-fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw.json");
-  const fixture = require("./fixtures/node_driver_crypto.json");
+  const timeout = 20000;
   const data = arweave.utils.stringToBuffer(fixture.signedData);
 
-  it("should verify a signature made by the node:crypto driver", async function () {
+  it("should verify a signature made by the node:crypto driver", { timeout }, async function () {
     const signature = arweave.utils.b64UrlToBuffer(fixture.signatureMaxSalt);
 
     expect(await arweave.crypto.verify(jwk.n, data, signature)).to.be.true;
@@ -133,14 +130,14 @@ describe("Signature verification", function () {
 
   // Before salt length recovery, only 0, 32 and the maximum (478) verified
   for (const saltLength of [0, 20, 32, 64, 478]) {
-    it(`should verify a signature with salt length ${saltLength}`, async function () {
+    it(`should verify a signature with salt length ${saltLength}`, { timeout }, async function () {
       const signature = await arweave.crypto.sign(jwk, data, { saltLength });
 
       expect(await arweave.crypto.verify(jwk.n, data, signature)).to.be.true;
     });
   }
 
-  it("should reject a tampered signature or tampered data", async function () {
+  it("should reject a tampered signature or tampered data", { timeout }, async function () {
     const signature = await arweave.crypto.sign(jwk, data, { saltLength: 20 });
 
     const badSignature = Uint8Array.from(signature);

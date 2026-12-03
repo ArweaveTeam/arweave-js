@@ -1,14 +1,15 @@
-import * as chai from "chai";
-import { SiloResource } from "../src/common/silo";
-import { arweaveInstance } from "./_arweave";
+import chai from "chai";
+import { describe, it } from "node:test";
+import { SiloResource } from "arweave/node/silo.js";
+import { arweaveInstance } from "./_arweave.ts";
 
-const expect = chai.expect;
+const { expect } = chai;
 
 const arweave = arweaveInstance();
 
 describe("Silo", function () {
-  this.timeout(10000);
-  it("should resolve Silo URIs", async function () {
+  const timeout = 10000;
+  it("should resolve Silo URIs", { timeout }, async function () {
     const siloResource = await arweave.silo.parseUri("someref.1");
 
     expect(siloResource).to.be.an.instanceOf(SiloResource);
@@ -25,7 +26,7 @@ describe("Silo", function () {
     expect(actualKey).to.equal(expectedKey);
   });
 
-  it("should read and write encrypted data", async function () {
+  it("should read and write encrypted data", { timeout }, async function () {
     const siloURI = "some-secret.1";
 
     const wallet = await arweave.wallets.generate();
@@ -72,17 +73,13 @@ describe("Silo", function () {
     expect(misdecrypted).to.be.an.instanceOf(Error);
   });
 
-  it("should get Silo data from the network", async function () {
-    this.timeout(20000);
-
+  it("should get Silo data from the network", { timeout: 20000 }, async function () {
     const decrypted = Buffer.from(await arweave.silo.get("thing.1"));
 
     expect(decrypted.toString()).to.contain("<title>Hello world!</title>");
   });
 
-  it("should throw when no Silo transaction exists", async function () {
-    this.timeout(20000);
-
+  it("should throw when no Silo transaction exists", { timeout: 20000 }, async function () {
     try {
       await arweave.silo.get("missing.1");
       expect.fail("should have thrown");

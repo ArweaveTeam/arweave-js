@@ -1,94 +1,82 @@
-const chai = require("chai");
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { describe, it } from "node:test";
+import Arweave from "arweave";
 
-const expect = chai.expect;
+const require = createRequire(import.meta.url);
+const globals = globalThis as any;
 
-let globals = global as any;
+function assertComponents(instance: any) {
+  assert.equal(instance.api.constructor.name, "Api");
+  assert.equal(instance.transactions.constructor.name, "Transactions");
+  assert.equal(instance.wallets.constructor.name, "Wallets");
+  assert.equal(instance.network.constructor.name, "Network");
+  assert.equal(instance.crypto.constructor.name, "WebCryptoDriver");
+  assert.equal(instance.silo.constructor.name, "Silo");
+}
 
-// The web distro will attach to the browser's global object so we just
-// need to mock a global self object with a subtle crypto stub
-// to make this test work.
-if (!globals.crypto) {
-  globals.crypto = {
-    subtle: {
-      generateKey: async () => {},
-      importKey: async () => {},
-      exportKey: async () => {},
-      digest: async () => {},
-      sign: async () => {},
-    },
-  };
+function assertDist(dist: any) {
+  assert.equal(typeof dist, "function");
+  assert.equal(typeof dist.init, "function");
+}
 
-  globals.self = global;
+/** Imports a web build for its side effect and returns what it set on globalThis. */
+async function importGlobal(specifier: string) {
+  delete globals.Arweave;
+  await import(specifier);
+  return globals.Arweave;
 }
 
 describe("Node distribution", function () {
-  it("should initialize from compiled node dist", async function () {
-    const dist = require("../node");
+  it("should initialize from compiled node dist", function () {
+    const dist = require("arweave");
 
-    expect(dist).to.be.a("function");
+    assertDist(dist);
+    assertComponents(dist.init({ host: "arweave.net", logging: false }));
+  });
 
-    expect(dist.init).to.be.a("function");
+  it("should initialize from an ESM import", function () {
+    assert.equal(Arweave, require("arweave"));
 
-    const instance = dist.init({ host: "arweave.net", logging: false });
-
-    expect(instance.api.constructor.name).to.equal("Api");
-
-    expect(instance.transactions.constructor.name).to.equal("Transactions");
-
-    expect(instance.wallets.constructor.name).to.equal("Wallets");
-
-    expect(instance.network.constructor.name).to.equal("Network");
-
-    expect(instance.crypto.constructor.name).to.equal("WebCryptoDriver");
-
-    expect(instance.silo.constructor.name).to.equal("Silo");
+    assertDist(Arweave);
+    assertComponents(Arweave.init({ host: "arweave.net", logging: false }));
   });
 });
 
 describe("Web distribution", function () {
+  const webConfig = {
+    host: "arweave.net",
+    protocol: "https",
+    port: 443,
+    logging: false,
+  };
+
   it("should initialize from web compiled dist", async function () {
-    require("../web");
+    const dist = await importGlobal("arweave/web/index.js");
 
-    const dist = globals.Arweave;
+    const web: any = await import("arweave/web/index.js");
 
-    expect(dist).to.be.a("function");
-
-    expect(dist.init).to.be.a("function");
-
-    const instance = dist.init({
-      host: "arweave.net",
-      protocol: "https",
-      port: "443",
-      logging: false,
-    });
-
-    expect(instance.api.constructor.name).to.equal("Api");
-
-    expect(instance.transactions.constructor.name).to.equal("Transactions");
-
-    expect(instance.wallets.constructor.name).to.equal("Wallets");
-
-    expect(instance.network.constructor.name).to.equal("Network");
-
-    expect(instance.crypto.constructor.name).to.equal("WebCryptoDriver");
-
-    expect(instance.silo.constructor.name).to.equal("Silo");
+    assert.equal(dist, web.default);
+    assertDist(dist);
+    assertComponents(dist.init(webConfig));
   });
 
   it("should keep the given config when there is no location", async function () {
-    require("../web");
+    const { default: dist }: any = await import("arweave/web/index.js");
+    const pick = ({ host, protocol, port }: any) => ({ host, protocol, port });
 
-    const dist = globals.Arweave;
+    assert.equal(globals.location, undefined);
 
-    expect(globals.location).to.be.undefined;
+    assert.deepEqual(
+      pick(
+        dist
+          .init({ host: "example.com", protocol: "http", port: 1984 })
+          .api.getConfig()
+      ),
+      { host: "example.com", protocol: "http", port: 1984 }
+    );
 
-    expect(
-      dist
-        .init({ host: "example.com", protocol: "http", port: 1984 })
-        .api.getConfig()
-    ).to.include({ host: "example.com", protocol: "http", port: 1984 });
-
-    expect(dist.init().api.getConfig()).to.include({
+    assert.deepEqual(pick(dist.init().api.getConfig()), {
       host: "arweave.net",
       protocol: "https",
       port: 443,
@@ -96,50 +84,16 @@ describe("Web distribution", function () {
   });
 
   it("should initialize from web bundle", async function () {
-    require("../bundles/web.bundle");
+    const dist = await importGlobal("arweave/bundles/web.bundle.js");
 
-    const dist = globals.Arweave;
-
-    expect(dist).to.be.a("function");
-
-    expect(dist.init).to.be.a("function");
-
-    const instance = dist.init({
-      host: "arweave.net",
-      protocol: "https",
-      port: "443",
-      logging: false,
-    });
-
-    expect(instance.api.constructor.name).to.equal("Api");
-
-    expect(instance.transactions.constructor.name).to.equal("Transactions");
-
-    expect(instance.wallets.constructor.name).to.equal("Wallets");
-
-    expect(instance.network.constructor.name).to.equal("Network");
-
-    expect(instance.crypto.constructor.name).to.equal("WebCryptoDriver");
-
-    expect(instance.silo.constructor.name).to.equal("Silo");
+    assertDist(dist);
+    assertComponents(dist.init(webConfig));
   });
 
   it("should initialize from minified web bundle", async function () {
-    require("../bundles/web.bundle.min");
+    const dist = await importGlobal("arweave/bundles/web.bundle.min.js");
 
-    const dist = globals.Arweave;
-
-    expect(dist).to.be.a("function");
-
-    expect(dist.init).to.be.a("function");
-
-    const instance = dist.init({
-      host: "arweave.net",
-      protocol: "https",
-      port: "443",
-      logging: false,
-    });
-
-    expect(instance).to.be.an("object");
+    assertDist(dist);
+    assert.equal(typeof dist.init(webConfig), "object");
   });
 });

@@ -1,9 +1,11 @@
-import { expect } from "chai";
-import "mocha";
+import chai from "chai";
+import { describe, it } from "node:test";
 import { createServer } from "http";
-import { AddressInfo } from "net";
-import Api from "../src/common/lib/api";
-import { arweaveInstance } from "./_arweave";
+import type { AddressInfo } from "net";
+import { Api } from "arweave/node/lib/api.js";
+import { arweaveInstance } from "./_arweave.ts";
+
+const { expect } = chai;
 const arweave = arweaveInstance();
 
 const idBinary = "zvpvIoP7TDkf9S3SW6MsxoIvZAMonwAFO_ISSAxBm1A"; //a jpeg image
@@ -11,9 +13,9 @@ const idText = "Lv_IaSYGMma5vvD3jmkwl51ELchQ75rNfukltJw3Hh8"; //html page, utf-8
 const idJson = "t4B9Dufi14vTWl7nS9eiFfxojeNvmNzBwoUZ0IQMar8"; //json file
 
 describe("API", function () {
-  this.timeout(20_000);
+  const timeout = 20_000;
 
-  it("should GET json requests", async function () {
+  it("should GET json requests", { timeout }, async function () {
     const res = await arweave.api.get(idJson);
     expect(res.ok).true;
     expect(res.bodyUsed).true;
@@ -21,7 +23,7 @@ describe("API", function () {
     expect(typeof res.data).eq("object");
     expect(res.data).not.instanceof(ArrayBuffer);
   });
-  it('should GET binary requests, using "axios" responseType', async function () {
+  it('should GET binary requests, using "axios" responseType', { timeout }, async function () {
     const res = await arweave.api.get(idBinary, {
       responseType: "arraybuffer",
     });
@@ -31,7 +33,7 @@ describe("API", function () {
     expect(typeof res.data).eq("object");
     expect(res.data).instanceof(ArrayBuffer);
   });
-  it("should GET text requests", async function () {
+  it("should GET text requests", { timeout }, async function () {
     const res = await arweave.api.get(idText);
     expect(res.ok).true;
     expect(res.bodyUsed).true;
@@ -39,7 +41,7 @@ describe("API", function () {
     expect(typeof res.data).eq("string");
   });
 
-  it("should POST GQL queries return a list of results", async function () {
+  it("should POST GQL queries return a list of results", { timeout }, async function () {
     const txs = (
       await arweave.api.post("/graphql", {
         query: `

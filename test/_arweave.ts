@@ -1,5 +1,5 @@
-import Arweave from "../src/common/common";
-import { ApiConfig } from "../src/common/lib/api";
+import Arweave from "arweave";
+import type { ApiConfig } from "arweave/node/lib/api.js";
 
 export function initInstance(config: ApiConfig) {
   return new Arweave(config);

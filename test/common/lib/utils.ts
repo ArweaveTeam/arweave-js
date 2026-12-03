@@ -1,7 +1,8 @@
-import * as chai from "chai";
-import * as utils from "../../../src/common/lib/utils";
+import chai from "chai";
+import { describe, it } from "node:test";
+import * as utils from "arweave/node/lib/utils.js";
 
-const expect = chai.expect;
+const { expect } = chai;
 
 const nonStrings = [
   false,

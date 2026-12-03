@@ -1,0 +1,16 @@
+{
+  "extends": "../tsconfig.node.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "..",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "paths": {
+      "arweave": ["../node/index.d.ts"],
+      "arweave/*": ["../*"]
+    }
+  },
+  "include": ["."],
+  "exclude": ["web"]
+}
