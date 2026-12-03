@@ -13,6 +13,7 @@ export interface TransactionChunkResponse {
   tx_path: string;
 }
 
+export { Chunks };
 export default class Chunks {
   constructor(private api: Api) {}
 

@@ -5,6 +5,7 @@ import Arweave from "../common";
 type DeepHashChunk = Uint8Array | DeepHashChunks;
 interface DeepHashChunks extends Array<DeepHashChunk> {}
 
+export { deepHash };
 export default async function deepHash(
   data: DeepHashChunk
 ): Promise<Uint8Array> {

@@ -23,6 +23,7 @@ export interface TransactionStatusResponse {
   confirmed: TransactionConfirmedData | null;
 }
 
+export { Transactions };
 export default class Transactions {
   private api: Api;
 

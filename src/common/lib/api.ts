@@ -16,6 +16,7 @@ export interface RequestInitWithAxios extends RequestInit {
   responseType?: "arraybuffer" | "json" | "text" | "webstream";
 }
 
+export { Api };
 export default class Api {
   public readonly METHOD_GET = "GET";
   public readonly METHOD_POST = "POST";

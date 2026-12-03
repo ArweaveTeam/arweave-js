@@ -4,6 +4,7 @@ import Transactions from "./transactions";
 import * as ArweaveUtils from "./lib/utils";
 import Transaction from "./lib/transaction";
 
+export { Silo };
 export default class Silo {
   private api: Api;
 

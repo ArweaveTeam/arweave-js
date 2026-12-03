@@ -38,6 +38,7 @@ export interface CreateTransactionInterface {
   denomination: string;
 }
 
+export { Arweave };
 export default class Arweave {
   public api: Api;
 
