@@ -1,4 +1,4 @@
-import chai from "chai";
+import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { b64UrlToBuffer, bufferTob64Url } from "arweave/node/lib/utils.js";
 import {
@@ -16,7 +16,6 @@ import { readFileSync } from "fs";
 import { randomBytes } from "crypto";
 import { arweaveInstance } from "./_instance.ts";
 
-const { expect } = chai;
 
 const rootB64Url = "t-GCOnjPWxdox950JsrFMu3nzOE4RktXpMcIlkqSUTw";
 const root = b64UrlToBuffer(rootB64Url);
@@ -56,7 +55,7 @@ describe("Chunks", function () {
       })
     );
     for (let i = 0; i < results.length; i++) {
-      expect(results[i]).to.be.ok;
+      assert.ok(results[i]);
     }
   });
 
@@ -84,7 +83,7 @@ describe("Chunks", function () {
       })
     );
     for (let i = 0; i < results.length; i++) {
-      expect(results[i]).to.ok;
+      assert.ok(results[i]);
     }
   });
 
@@ -93,14 +92,15 @@ describe("Chunks", function () {
     for (let i = 0; i < 1024 * 1024; i++) {
       const buf = intToBuffer(i);
       const ret = bufferToInt(buf);
-      expect(ret).to.equal(i);
+      assert.equal(ret, i);
     }
     for (let i = 0; i < Number.MAX_SAFE_INTEGER; i = i + 93444132157) {
       const buf = intToBuffer(i);
       const ret = bufferToInt(buf);
-      expect(ret).to.equal(i);
+      assert.equal(ret, i);
     }
-    expect(Number.MAX_SAFE_INTEGER).to.equal(
+    assert.equal(
+      Number.MAX_SAFE_INTEGER,
       bufferToInt(intToBuffer(Number.MAX_SAFE_INTEGER))
     );
   });
@@ -129,9 +129,9 @@ describe("Chunks", function () {
     );
 
     if (validatedChunk) {
-      expect(validatedChunk.offset).to.equal(correctEndOffset);
+      assert.equal(validatedChunk.offset, correctEndOffset);
     }
-    expect(validatedChunk).to.be.ok;
+    assert.ok(validatedChunk);
   });
 
   it("should fail to validate a chunk proof when the offset is not within the chunk", { timeout }, async function () {
@@ -153,7 +153,7 @@ describe("Chunks", function () {
       parseInt(chunk1.data_size),
       b64UrlToBuffer(chunk1.data_path)
     );
-    expect(validatedChunk).to.be.equal(false);
+    assert.equal(validatedChunk, false);
   });
 
   it("should infer the chunk size when validating a chunk proof", { timeout }, async function () {
@@ -179,23 +179,24 @@ describe("Chunks", function () {
       b64UrlToBuffer(chunk1.data_path)
     );
     if (validatedChunk) {
-      expect(validatedChunk.chunkSize).to.equal(
+      assert.equal(
+        validatedChunk.chunkSize,
         b64UrlToBuffer(chunk1.chunk).byteLength
       );
     }
-    expect(validatedChunk).to.be.ok;
+    assert.ok(validatedChunk);
   });
 
   it("should build a tree with a valid root", { timeout }, async function () {
     const rootNode = await generateTree(data);
 
-    expect(bufferTob64Url(rootNode.id)).to.equal(rootB64Url);
+    assert.equal(bufferTob64Url(rootNode.id), rootB64Url);
   });
 
   it("should build valid proofs from tree", { timeout }, async function () {
     const rootNode = await generateTree(data);
     const proofs = await generateProofs(rootNode);
-    expect(bufferTob64Url(proofs[0].proof)).to.equal(pathB64Url);
+    assert.equal(bufferTob64Url(proofs[0].proof), pathB64Url);
   });
 
   it("should validate own proofs and reject invalid verification parameters", { timeout }, async function () {
@@ -215,7 +216,7 @@ describe("Chunks", function () {
 
     const didValidate = await validatePath.apply(validatePath, testInput);
 
-    expect(didValidate).to.ok;
+    assert.ok(didValidate);
 
     const invalidInputA: Args = [
       rootHash,
@@ -230,7 +231,7 @@ describe("Chunks", function () {
       invalidInputA
     );
 
-    expect(didValidateWithInvalidInputA).to.equal(false);
+    assert.equal(didValidateWithInvalidInputA, false);
 
     const invalidInputB: Args = [
       randomBytes(32), // invalid root node
@@ -245,25 +246,27 @@ describe("Chunks", function () {
       invalidInputB
     );
 
-    expect(didValidateWithInvalidInputB).to.equal(false);
+    assert.equal(didValidateWithInvalidInputB, false);
   });
 
   it("should validate a valid data path against a valid data root", { timeout }, async function () {
-    expect(await validatePath(root, offset, 0, dataSize, path)).to.be.ok;
+    assert.ok(await validatePath(root, offset, 0, dataSize, path));
   });
 
   it("should reject invalid root", { timeout }, async function () {
     const invalidRoot = b64UrlToBuffer(
       "lX5K7gAUlIMt2hYYkoXVrjmVMnnjF6P6c5sov6mPqCm"
     );
-    expect(await validatePath(invalidRoot, offset, 0, dataSize, path)).to.equal(
+    assert.equal(
+      await validatePath(invalidRoot, offset, 0, dataSize, path),
       false
     );
   });
 
   it("should reject an empty or truncated root", { timeout }, async function () {
     for (const badRoot of [new Uint8Array(0), root.slice(0, 16)]) {
-      expect(await validatePath(badRoot, offset, 0, dataSize, path)).to.equal(
+      assert.equal(
+        await validatePath(badRoot, offset, 0, dataSize, path),
         false
       );
     }
@@ -274,7 +277,8 @@ describe("Chunks", function () {
       "VUSdubFW2cTvvr5s6VGSU2oxftxma77bRvils5fqikdj4qnP8xEG2HQQKyZeZGW5b9WNFlmDRBTyTJ8NnHQD3tLHc2VwctfdrXbkUODANATrOP6p8RNlSNT50jMKdSKymG0M8yv9g3LCoPB4QXawcRP6q9X5u1nnI7GFMlyuxoC4p21zWi7v68f1r73wXHWdH76VgCNbt0lEUDg1pW8sYvi6pdwAdTNdQIcAhqkO2JBJ2Kwtlxemj4E6NMKg9wi2pQHt6CKlX3T5rQdVd0Tt8czxrkOUBAW9J8XGK9iSLoj4LWZl3z4cKIFyZH7iUgIzCu9Id8jIoO93lVdgaUa4RW"
     );
 
-    expect(await validatePath(root, offset, 0, dataSize, invalidPath)).to.equal(
+    assert.equal(
+      await validatePath(root, offset, 0, dataSize, invalidPath),
       false
     );
   });
@@ -282,14 +286,12 @@ describe("Chunks", function () {
   it("should split multiples of MAX_CHUNK_SIZE with one extra zero-length chunk", { timeout }, async function () {
     const data = randomBytes(MAX_CHUNK_SIZE * 4);
     const chunks = await chunkData(data);
-    expect(chunks.length).to.equal(5);
+    assert.equal(chunks.length, 5);
     chunks.forEach((chunk, idx) => {
       if (idx < 4) {
-        expect(chunk.maxByteRange - chunk.minByteRange).to.equal(
-          MAX_CHUNK_SIZE
-        );
+        assert.equal(chunk.maxByteRange - chunk.minByteRange, MAX_CHUNK_SIZE);
       } else {
-        expect(chunk.maxByteRange - chunk.minByteRange).to.equal(0);
+        assert.equal(chunk.maxByteRange - chunk.minByteRange, 0);
       }
     });
   });
@@ -297,11 +299,11 @@ describe("Chunks", function () {
   it("should adjust the last two chunks to avoid chunks under MIN_CHUNK_SIZE", { timeout }, async function () {
     const data = randomBytes(MAX_CHUNK_SIZE + MIN_CHUNK_SIZE - 1);
     const chunks = await chunkData(data);
-    expect(chunks.length).to.equal(2);
+    assert.equal(chunks.length, 2);
     const chunk0size = chunks[0].maxByteRange - chunks[0].minByteRange;
     const chunk1size = chunks[1].maxByteRange - chunks[1].minByteRange;
-    expect(chunk0size).to.be.gt(MIN_CHUNK_SIZE);
-    expect(chunk1size).to.be.gte(MIN_CHUNK_SIZE);
-    expect(chunk0size).to.be.equal(chunk1size + 1);
+    assert.ok(chunk0size > MIN_CHUNK_SIZE);
+    assert.ok(chunk1size >= MIN_CHUNK_SIZE);
+    assert.equal(chunk0size, chunk1size + 1);
   });
 });

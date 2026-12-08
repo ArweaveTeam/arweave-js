@@ -1,9 +1,8 @@
-import chai from "chai";
+import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { readFileSync } from "fs";
 import { arweaveInstance } from "./_instance.ts";
 
-const { expect } = chai;
 
 const arweave = arweaveInstance();
 
@@ -47,7 +46,7 @@ describe("Blocks", function () {
     const result = (await arweave.blocks.get(blockIndepHash)) as any; // note: any to be able to access object values by keys.
 
     // then
-    expect(expectedResult).to.deep.equal(result);
+    assert.deepEqual(expectedResult, result);
   });
 
   it("should get block's data by its height", { timeout }, async function () {
@@ -60,6 +59,6 @@ describe("Blocks", function () {
     const result = (await arweave.blocks.getByHeight(blockHeight)) as any; // note: any to be able to access object values by keys.
 
     // then
-    expect(expectedResult).to.deep.equal(result);
+    assert.deepEqual(expectedResult, result);
   });
 });

@@ -1,11 +1,10 @@
-import chai from "chai";
+import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { createPrivateKey, createPublicKey, generateKeyPairSync } from "crypto";
 import { jwkTopem } from "arweave/node/lib/crypto/pem.js";
 import { NodeCryptoDriver } from "arweave/node/lib/crypto/node-driver.js";
 import jwk from "./fixtures/arweave-keyfile-fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw.json" with { type: "json" };
 
-const { expect } = chai;
 
 // Node's own PKCS#1 encoder is the reference.
 const nodePrivatePem = (k: any) =>
@@ -21,11 +20,12 @@ const nodePublicPem = (k: any) =>
 
 describe("jwkTopem (deprecated)", function () {
   it("should encode a private JWK as Node does", function () {
-    expect(jwkTopem(jwk)).to.equal(nodePrivatePem(jwk));
+    assert.equal(jwkTopem(jwk), nodePrivatePem(jwk));
   });
 
   it("should encode a public JWK as Node does", function () {
-    expect(jwkTopem({ kty: "RSA", n: jwk.n, e: jwk.e })).to.equal(
+    assert.equal(
+      jwkTopem({ kty: "RSA", n: jwk.n, e: jwk.e }),
       nodePublicPem(jwk)
     );
   });
@@ -35,19 +35,17 @@ describe("jwkTopem (deprecated)", function () {
       const fresh = generateKeyPairSync("rsa", {
         modulusLength: 1024,
       }).privateKey.export({ format: "jwk" });
-      expect(jwkTopem(fresh)).to.equal(nodePrivatePem(fresh));
-      expect(jwkTopem({ n: fresh.n, e: fresh.e })).to.equal(
-        nodePublicPem(fresh)
-      );
+      assert.equal(jwkTopem(fresh), nodePrivatePem(fresh));
+      assert.equal(jwkTopem({ n: fresh.n, e: fresh.e }), nodePublicPem(fresh));
     }
   });
 
   it("should be reachable as NodeCryptoDriver.jwkToPem", function () {
-    expect(new NodeCryptoDriver().jwkToPem(jwk)).to.equal(jwkTopem(jwk));
+    assert.equal(new NodeCryptoDriver().jwkToPem(jwk), jwkTopem(jwk));
   });
 
   it("should throw on a private JWK with a missing field", function () {
     const { qi, ...partial } = jwk;
-    expect(() => jwkTopem(partial)).to.throw(/"qi" is missing/);
+    assert.throws(() => jwkTopem(partial), { message: /"qi" is missing/ });
   });
 });

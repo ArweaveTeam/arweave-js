@@ -1,8 +1,7 @@
-import chai from "chai";
+import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { arweaveInstance } from "./_instance.ts";
 
-const { expect } = chai;
 
 const arweave = arweaveInstance();
 
@@ -20,8 +19,8 @@ describe("External Transactions", function () {
 
     const verified = await arweave.transactions.verify(transaction);
 
-    expect(verified).to.be.a("boolean");
+    assert.equal(typeof verified, "boolean");
 
-    expect(verified).to.be.true;
+    assert.equal(verified, true);
   });
 });

@@ -2,10 +2,10 @@
  * npm test                      # typecheck, build, pack, install, node --test
  * npm test -- --no-build        # fast loop for test-only edits
  * npm test -- --keep            # leave the consumer project for inspection
- * npm run test:web              # browser suite, still running utils.test.ts
+ * npm run test:web              # browser suite
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -39,19 +39,11 @@ try {
   const [{ filename }] = JSON.parse(packed);
 
   step(`install ${filename}`);
-  const { devDependencies } = JSON.parse(readFileSync("package.json", "utf8"));
   writeFileSync(
     join(tmp, "package.json"),
     JSON.stringify({ private: true, type: "module" })
   );
-  npm(
-    tmp,
-    "install",
-    "--no-audit",
-    "--no-fund",
-    join(tmp, filename),
-    `chai@${devDependencies.chai}`
-  );
+  npm(tmp, "install", "--no-audit", "--no-fund", join(tmp, filename));
 
   step("copy test/");
   cpSync("test", join(tmp, "test"), {

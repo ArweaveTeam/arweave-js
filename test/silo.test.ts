@@ -1,9 +1,8 @@
-import chai from "chai";
+import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { SiloResource } from "arweave/node/silo.js";
 import { arweaveInstance } from "./_instance.ts";
 
-const { expect } = chai;
 
 const arweave = arweaveInstance();
 
@@ -12,9 +11,9 @@ describe("Silo", function () {
   it("should resolve Silo URIs", { timeout }, async function () {
     const siloResource = await arweave.silo.parseUri("someref.1");
 
-    expect(siloResource).to.be.an.instanceOf(SiloResource);
+    assert.ok(siloResource instanceof SiloResource);
 
-    expect(siloResource.getAccessKey()).to.equal("UOJXTuMn08uUlwg3zSnB");
+    assert.equal(siloResource.getAccessKey(), "UOJXTuMn08uUlwg3zSnB");
 
     const expectedKey =
       "97e938237d70eda6e88aa0dc3ec14c704505f744c51fbf608e5be1db33c00fb3";
@@ -23,7 +22,7 @@ describe("Silo", function () {
       "hex"
     );
 
-    expect(actualKey).to.equal(expectedKey);
+    assert.equal(actualKey, expectedKey);
   });
 
   it("should read and write encrypted data", { timeout }, async function () {
@@ -39,26 +38,28 @@ describe("Silo", function () {
       siloURI
     );
 
-    expect(siloTransaction.data_size).to.equal(
+    assert.equal(
+      siloTransaction.data_size,
       siloTransaction.data.byteLength.toString()
     );
-    expect(siloTransaction.data_size).to.not.equal("0");
+    assert.notEqual(siloTransaction.data_size, "0");
 
     await arweave.transactions.sign(siloTransaction, wallet);
 
-    expect(siloTransaction.data_root).to.not.equal("");
+    assert.notEqual(siloTransaction.data_root, "");
 
     const verified = await arweave.transactions.verify(siloTransaction);
 
-    expect(verified).to.be.a("boolean").and.to.be.true;
+    assert.equal(typeof verified, "boolean");
+    assert.equal(verified, true);
 
-    expect(siloTransaction.data).to.not.equal("something");
+    assert.notEqual(siloTransaction.data, "something");
 
     const decrypted = Buffer.from(
       await arweave.silo.readTransactionData(siloTransaction, siloURI)
     );
 
-    expect(decrypted.toString()).to.equal("something");
+    assert.equal(decrypted.toString(), "something");
 
     const misdecrypted = await (() => {
       return new Promise((resolve) => {
@@ -70,24 +71,18 @@ describe("Silo", function () {
       });
     })();
 
-    expect(misdecrypted).to.be.an.instanceOf(Error);
+    assert.ok(misdecrypted instanceof Error);
   });
 
   it("should get Silo data from the network", { timeout: 20000 }, async function () {
     const decrypted = Buffer.from(await arweave.silo.get("thing.1"));
 
-    expect(decrypted.toString()).to.contain("<title>Hello world!</title>");
+    assert.ok(decrypted.toString().includes("<title>Hello world!</title>"));
   });
 
   it("should throw when no Silo transaction exists", { timeout: 20000 }, async function () {
-    try {
-      await arweave.silo.get("missing.1");
-      expect.fail("should have thrown");
-    } catch (error: any) {
-      expect(error)
-        .to.be.an.instanceOf(Error)
-        .with.property("message")
-        .and.match(/No data could be found for the Silo URI/);
-    }
+    await assert.rejects(arweave.silo.get("missing.1"), {
+      message: /No data could be found for the Silo URI/,
+    });
   });
 });

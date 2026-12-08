@@ -4,10 +4,7 @@
     "rootDir": ".",
     "types": ["node", "mocha", "chai"],
     "declaration": false,
-    "declarationMap": false,
-    "paths": {
-      "arweave/node/*": ["./web/*"]
-    }
+    "declarationMap": false
   },
-  "include": ["src/common", "src/web", "test/web", "test/common"]
+  "include": ["src/common", "src/web", "test/web"]
 }

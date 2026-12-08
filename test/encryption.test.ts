@@ -1,10 +1,9 @@
-import chai from "chai";
+import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import * as crypto from "crypto";
 import { arweaveInstance } from "./_instance.ts";
 import fixture from "./fixtures/node_driver_crypto.json" with { type: "json" };
 
-const { expect } = chai;
 
 const arweave = arweaveInstance();
 describe("Encryption", function () {
@@ -18,11 +17,11 @@ describe("Encryption", function () {
 
     const encrypted = await arweave.crypto.encrypt(data, key);
 
-    expect(encrypted).to.have.lengthOf(48);
+    assert.equal(encrypted.length, 48);
 
     const decrypted = await arweave.crypto.decrypt(encrypted, key);
 
-    expect(arweave.utils.bufferToString(decrypted)).to.equal(text);
+    assert.equal(arweave.utils.bufferToString(decrypted), text);
   });
 
   it("should encrypt and decrypt using passphrase round trip", { timeout }, async function () {
@@ -34,11 +33,11 @@ describe("Encryption", function () {
 
     const encrypted = await arweave.crypto.encrypt(data, key);
 
-    expect(encrypted).to.have.lengthOf(48);
+    assert.equal(encrypted.length, 48);
 
     const decrypted = await arweave.crypto.decrypt(encrypted, key);
 
-    expect(arweave.utils.bufferToString(decrypted)).to.equal(text);
+    assert.equal(arweave.utils.bufferToString(decrypted), text);
   });
 
   it("should encrypt and decrypt using passphrase round trip and a salt", { timeout }, async function () {
@@ -50,7 +49,7 @@ describe("Encryption", function () {
 
     const encrypted = await arweave.crypto.encrypt(data, key, "hello arweave");
 
-    expect(encrypted).to.have.lengthOf(48);
+    assert.equal(encrypted.length, 48);
 
     const decrypted = await arweave.crypto.decrypt(
       encrypted,
@@ -58,7 +57,7 @@ describe("Encryption", function () {
       "hello arweave"
     );
 
-    expect(arweave.utils.bufferToString(decrypted)).to.equal(text);
+    assert.equal(arweave.utils.bufferToString(decrypted), text);
   });
 
   it("should decrypt data encrypted by the node:crypto driver", { timeout }, async function () {
@@ -75,9 +74,7 @@ describe("Encryption", function () {
         key,
         salt
       );
-      expect(arweave.utils.bufferToString(decrypted)).to.equal(
-        fixture.plaintext
-      );
+      assert.equal(arweave.utils.bufferToString(decrypted), fixture.plaintext);
     }
   });
 
@@ -90,7 +87,8 @@ describe("Encryption", function () {
       unicode.salt
     );
 
-    expect(arweave.utils.bufferToString(decrypted)).to.equal(
+    assert.equal(
+      arweave.utils.bufferToString(decrypted),
       "some data to encrypt"
     );
   });
@@ -105,18 +103,18 @@ describe("Encryption", function () {
         arweave.utils.b64UrlToBuffer(encrypted),
         fixture.passphrase
       );
-      expect(arweave.utils.bufferToString(fromOld)).to.equal(plaintext);
+      assert.equal(arweave.utils.bufferToString(fromOld), plaintext);
 
       const reencrypted = await arweave.crypto.encrypt(
         data,
         fixture.passphrase
       );
-      expect(reencrypted).to.have.lengthOf(expectedLength);
+      assert.equal(reencrypted.length, expectedLength);
       const roundTrip = await arweave.crypto.decrypt(
         reencrypted,
         fixture.passphrase
       );
-      expect(arweave.utils.bufferToString(roundTrip)).to.equal(plaintext);
+      assert.equal(arweave.utils.bufferToString(roundTrip), plaintext);
     }
   });
 
@@ -127,7 +125,7 @@ describe("Encryption", function () {
     const encrypted = await arweave.crypto.encrypt(text as any, "pass");
     const decrypted = await arweave.crypto.decrypt(encrypted, "pass");
 
-    expect(arweave.utils.bufferToString(decrypted)).to.equal(text);
+    assert.equal(arweave.utils.bufferToString(decrypted), text);
   });
 
   it("should use a random IV for every encryption", { timeout }, async function () {
@@ -136,12 +134,11 @@ describe("Encryption", function () {
     const a = await arweave.crypto.encrypt(data, "super-secret-password");
     const b = await arweave.crypto.encrypt(data, "super-secret-password");
 
-    expect(arweave.utils.bufferTob64(a.slice(0, 16))).to.not.equal(
+    assert.notEqual(
+      arweave.utils.bufferTob64(a.slice(0, 16)),
       arweave.utils.bufferTob64(b.slice(0, 16))
     );
-    expect(arweave.utils.bufferTob64(a)).to.not.equal(
-      arweave.utils.bufferTob64(b)
-    );
+    assert.notEqual(arweave.utils.bufferTob64(a), arweave.utils.bufferTob64(b));
   });
 
   // AES-CBC has no integrity check: a wrong key only fails when the padding
@@ -152,9 +149,9 @@ describe("Encryption", function () {
       fixture.encrypted.passphrase
     );
 
-    await arweave.crypto.decrypt(encrypted, "wrong passphrase").then(
-      () => expect.fail("decrypt should have thrown"),
-      (error) => expect(error).to.be.an.instanceOf(Error)
+    await assert.rejects(
+      arweave.crypto.decrypt(encrypted, "wrong passphrase"),
+      Error
     );
   });
 });

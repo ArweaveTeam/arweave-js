@@ -1,4 +1,4 @@
-import chai from "chai";
+import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { Api } from "arweave/node/lib/api.js";
 import { WebCryptoDriver } from "arweave/node/lib/crypto/webcrypto-driver.js";
@@ -9,7 +9,6 @@ import { Wallets } from "arweave/node/wallets.js";
 
 import { arweaveInstance, initInstance } from "./_instance.ts";
 
-const { expect } = chai;
 
 const arweave = arweaveInstance();
 
@@ -17,31 +16,32 @@ describe("Initialization", function () {
   const timeout = 100000;
 
   it("should have components", { timeout }, function () {
-    expect(arweave.api).to.be.an.instanceOf(Api);
+    assert.ok(arweave.api instanceof Api);
 
-    expect(arweave.transactions).to.be.an.instanceOf(Transactions);
+    assert.ok(arweave.transactions instanceof Transactions);
 
-    expect(arweave.wallets).to.be.an.instanceOf(Wallets);
+    assert.ok(arweave.wallets instanceof Wallets);
 
-    expect(arweave.network).to.be.an.instanceOf(Network);
+    assert.ok(arweave.network instanceof Network);
 
-    expect(arweave.crypto).to.be.an.instanceOf(WebCryptoDriver);
+    assert.ok(arweave.crypto instanceof WebCryptoDriver);
 
-    expect(arweave.silo).to.be.an.instanceOf(Silo);
+    assert.ok(arweave.silo instanceof Silo);
   });
 
   it("should handle default ports", { timeout }, function () {
-    expect(initInstance({ port: 1234 }).api.config.port).to.equal(1234);
-    expect(initInstance({ protocol: "http" }).api.config.port).to.equal(80);
-    expect(initInstance({ protocol: "https" }).api.config.port).to.equal(443);
-    expect(initInstance({}).api.config.port).to.equal(80);
+    assert.equal(initInstance({ port: 1234 }).api.config.port, 1234);
+    assert.equal(initInstance({ protocol: "http" }).api.config.port, 80);
+    assert.equal(initInstance({ protocol: "https" }).api.config.port, 443);
+    assert.equal(initInstance({}).api.config.port, 80);
   });
 
   it("should handle the default host", { timeout }, function () {
-    expect(initInstance({}).api.config.host).to.equal("127.0.0.1");
-    expect(
-      initInstance({ host: "specific-host.example" }).api.config.host
-    ).to.equal("specific-host.example");
+    assert.equal(initInstance({}).api.config.host, "127.0.0.1");
+    assert.equal(
+      initInstance({ host: "specific-host.example" }).api.config.host,
+      "specific-host.example"
+    );
   });
 });
 
@@ -50,18 +50,19 @@ describe("Network Info", function () {
     const info = await arweave.network.getInfo();
     const peers = await arweave.network.getPeers();
 
-    expect(info).to.be.an("object");
+    assert.ok(
+      typeof info === "object" && info !== null && !Array.isArray(info)
+    );
 
-    expect(Object.keys(info)).to.contain.members([
-      "height",
-      "current",
-      "release",
-      "version",
-      "blocks",
-    ]);
+    assert.ok(
+      ["height", "current", "release", "version", "blocks"].every((key) =>
+        Object.keys(info).includes(key)
+      )
+    );
 
-    expect(info.height).to.be.a("number").greaterThan(0);
+    assert.equal(typeof info.height, "number");
+    assert.ok(info.height > 0);
 
-    expect(peers).to.be.an("array");
+    assert.ok(Array.isArray(peers));
   });
 });

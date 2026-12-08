@@ -1,8 +1,7 @@
-import chai from "chai";
+import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { arweaveInstance } from "./_instance.ts";
 
-const { expect } = chai;
 
 const arweave = arweaveInstance();
 
@@ -21,7 +20,8 @@ describe("ArQL (emulated with GQL)", function () {
       expr2: siloAccessKey,
     });
 
-    expect(results).to.be.an("array").which.contains(siloTxId);
+    assert.ok(Array.isArray(results));
+    assert.ok(results.includes(siloTxId));
   });
 
   it("should resolve an equals expression on the 'from' pseudo tag", { timeout }, async function () {
@@ -31,7 +31,8 @@ describe("ArQL (emulated with GQL)", function () {
       expr2: "hnRI7JoN2vpv__w90o4MC_ybE9fse6SUemwQeY8hFxM",
     });
 
-    expect(results).to.be.an("array").with.lengthOf(0);
+    assert.ok(Array.isArray(results));
+    assert.equal(results.length, 0);
   });
 
   it("should narrow results with 'and'", { timeout }, async function () {
@@ -41,7 +42,8 @@ describe("ArQL (emulated with GQL)", function () {
       expr2: { op: "equals", expr1: "Content-Type", expr2: "text/html" },
     });
 
-    expect(results).to.be.an("array").which.contains(siloTxId);
+    assert.ok(Array.isArray(results));
+    assert.ok(results.includes(siloTxId));
   });
 
   it("should return no results for an unsatisfiable 'and'", { timeout }, async function () {
@@ -51,7 +53,8 @@ describe("ArQL (emulated with GQL)", function () {
       expr2: { op: "equals", expr1: "Silo-Name", expr2: otherSiloAccessKey },
     });
 
-    expect(results).to.be.an("array").with.lengthOf(0);
+    assert.ok(Array.isArray(results));
+    assert.equal(results.length, 0);
   });
 
   it("should union results with 'or'", { timeout }, async function () {
@@ -61,29 +64,25 @@ describe("ArQL (emulated with GQL)", function () {
       expr2: { op: "equals", expr1: "Silo-Name", expr2: otherSiloAccessKey },
     });
 
-    expect(results).to.be.an("array");
-    expect(results).to.contain(siloTxId);
-    expect(results).to.contain(otherSiloTxId);
-    expect(results.length).to.equal(new Set(results).size);
+    assert.ok(Array.isArray(results));
+    assert.ok(results.includes(siloTxId));
+    assert.ok(results.includes(otherSiloTxId));
+    assert.equal(results.length, new Set(results).size);
   });
 
   it("should throw on an unsupported op", { timeout }, async function () {
-    try {
-      await arweave.arql({ op: "not", expr1: "a", expr2: "b" });
-      expect.fail("should have thrown");
-    } catch (error: any) {
-      expect(error.message).to.match(/unsupported op/i);
-    }
+    await assert.rejects(arweave.arql({ op: "not", expr1: "a", expr2: "b" }), {
+      message: /unsupported op/i,
+    });
   });
 
   it("should throw on a malformed query", { timeout }, async function () {
     for (const query of [null, "nope", 42, {}, { op: "equals", expr1: 1 }]) {
-      try {
-        await arweave.arql(query as any);
-        expect.fail(`should have thrown for ${JSON.stringify(query)}`);
-      } catch (error: any) {
-        expect(error.message).to.match(/invalid arql query/i);
-      }
+      await assert.rejects(
+        arweave.arql(query as any),
+        { message: /invalid arql query/i },
+        `should have thrown for ${JSON.stringify(query)}`
+      );
     }
   });
 });
