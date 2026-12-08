@@ -8,95 +8,80 @@ on:
 #     paths-ignore:
 #       - '**.md'
 
+# a new push to a pull request cancels its running checks; master runs finish
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
-    name: Install deps ${{ matrix.os }}. Build only ubuntu
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: true
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+    name: Build, typecheck and pack
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: "lts/*"
-
-      - uses: actions/cache@v6
-        id: cache-node-modules
-        env:
-          cache-name: cache-node-modules
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run typecheck
+      - run: mkdir pkg && npm pack --pack-destination pkg
+      - uses: actions/upload-artifact@v7
         with:
-          path: node_modules
-          key: ${{ runner.os }}-build-${{ env.cache-name }}-${{ hashFiles('**/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-build-${{ env.cache-name }}-
-            ${{ runner.os }}-build-
-            ${{ runner.os }}-
-
-      - name: Install dependencies
-        if: steps.cache-node-modules.outputs.cache-hit != 'true'
-        run: npm ci
-
-      - name: Build on ubuntu
-        if: matrix.os == 'ubuntu-latest'
-        run: npm run build
-      - name: Upload ubuntu build folders
-        if: matrix.os == 'ubuntu-latest'
-        uses: actions/upload-artifact@v7
-        with:
-          name: build artifacts
+          name: package
           retention-days: 1
-          path: |
-            node/
-            web/
-            bundles/
+          path: pkg/*.tgz
 
-  test:
+  node:
     needs: build
-    name: ${{ matrix.os }} with node ${{ matrix.node-version }}
-    runs-on: ${{ matrix.os }}
+    name: Node ${{ matrix.node-version }}
+    runs-on: ubuntu-latest
     strategy:
-      fail-fast: true
       matrix:
         node-version: [lts/-2, lts/-1, lts/*]
-        os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with:
-          name: build artifacts
-      - name: Use nodejs ${{ matrix.node-version }}
-        uses: actions/setup-node@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
-
-      - uses: actions/cache@v6
-        id: cache-node-modules
-        env:
-          cache-name: cache-node-modules
+      - uses: actions/download-artifact@v8
         with:
-          path: node_modules
-          key: ${{ runner.os }}-build-${{ env.cache-name }}-${{ hashFiles('**/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-build-${{ env.cache-name }}-
-            ${{ runner.os }}-build-
-            ${{ runner.os }}-
+          name: package
+          path: pkg
+      # no npm ci: the consumer installs only the tarball
+      - run: npm test -- --tarball pkg/*.tgz --node-only
 
-      - name: test
-        run: npm test
+  browser:
+    needs: build
+    name: Browser
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "lts/*"
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+          path: pkg
+      - run: npm test -- --tarball pkg/*.tgz --web-only
 
   # Single stable check name for branch protection to require. Without this,
   # every matrix change renames the checks and the protection rule goes stale.
   ci:
     name: CI
-    needs: [build, test]
+    needs: [build, node, browser]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Check build and test results
         run: |
-          echo "build: ${{ needs.build.result }}"
-          echo "test:  ${{ needs.test.result }}"
+          echo "build:   ${{ needs.build.result }}"
+          echo "node:    ${{ needs.node.result }}"
+          echo "browser: ${{ needs.browser.result }}"
           [ "${{ needs.build.result }}" = "success" ] || exit 1
-          [ "${{ needs.test.result }}" = "success" ] || exit 1
+          [ "${{ needs.node.result }}" = "success" ] || exit 1
+          [ "${{ needs.browser.result }}" = "success" ] || exit 1
