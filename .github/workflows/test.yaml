@@ -1,17 +1,17 @@
 name: Test
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - master
   pull_request:
 #     paths-ignore:
 #       - '**.md'
 
-# a new push to a pull request cancels its running checks; master runs finish
+# a new push to a pull request cancels its older run; other runs get their own group
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   build:
