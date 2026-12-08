@@ -4,12 +4,13 @@ import type { Arweave as ArweaveClass } from "arweave/web/index.js";
 import vectors from "../fixtures/base64-vectors.json" with { type: "json" };
 import signedV1TxFixture from "../fixtures/signed_v1_tx.json" with { type: "json" };
 import { openPage } from "./_browser.ts";
+import { approveConnect, setUpWallet, WALLET_ADDRESS } from "./_wallet.ts";
 
 // page globals, set up by index.html
 declare const Arweave: typeof ArweaveClass;
 declare const arweave: ArweaveClass;
 
-const { page, open, close } = await openPage();
+const { page, open, close, browser, extensionId } = await openPage();
 after(close);
 
 const digestRegex = /^[a-z0-9-_]{43}$/i;
@@ -381,14 +382,23 @@ describe("Transactions", function () {
     "should create and sign transactions using external implicit wallet",
     { timeout: 120000 },
     async function () {
-      const verified = await page.evaluate(async () => {
-        const transaction = await arweave.createTransaction({ data: "test" });
-        await arweave.transactions.sign(transaction);
+      await setUpWallet(browser, extensionId);
 
-        return arweave.transactions.verify(transaction);
-      });
+      const [{ verified, address }] = await Promise.all([
+        page.evaluate(async () => {
+          const transaction = await arweave.createTransaction({ data: "test" });
+          await arweave.transactions.sign(transaction);
+
+          return {
+            verified: await arweave.transactions.verify(transaction),
+            address: await arweave.wallets.ownerToAddress(transaction.owner),
+          };
+        }),
+        approveConnect(browser, extensionId),
+      ]);
       assert.equal(typeof verified, "boolean");
       assert.equal(verified, true);
+      assert.equal(address, WALLET_ADDRESS);
     }
   );
 

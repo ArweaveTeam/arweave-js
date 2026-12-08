@@ -3,6 +3,7 @@
  * npm test -- --no-build        # fast loop for test-only edits
  * npm test -- --keep            # leave the consumer project for inspection
  * npm test -- --web-only        # skip the node suite, run only the browser suite
+ * npm test -- --headed          # show Chrome during the browser suite, slowed down
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -48,9 +49,10 @@ try {
   let nodeSuiteStatus: number | null = 0;
   if (!args.includes("--web-only")) {
     step("copy test/");
+    // web/ and the wallet extension zip belong to the browser suite
     cpSync("test", join(tmp, "test"), {
       recursive: true,
-      filter: (src) => src !== join("test", "web"),
+      filter: (src) => src !== join("test", "web") && !src.endsWith(".zip"),
     });
 
     step("node --test: node suite, in the consumer");
@@ -62,11 +64,19 @@ try {
   }
 
   // runs from the repo for puppeteer-core; the page loads the consumer's package
-  step("node --test: browser suite, headless Chrome");
+  const headed = args.includes("--headed");
+  step(`node --test: browser suite, ${headed ? "headed" : "headless"} Chrome`);
   const browserSuite = spawnSync(
     process.execPath,
     ["--test", "test/web/*.test.ts"],
-    { stdio: "inherit", env: { ...process.env, ARWEAVE_PACKAGE_DIR: tmp } }
+    {
+      stdio: "inherit",
+      env: {
+        ...process.env,
+        ARWEAVE_PACKAGE_DIR: tmp,
+        ...(headed && { ARWEAVE_HEADED: "1" }),
+      },
+    }
   );
 
   if (browserSuite.status !== 0) {

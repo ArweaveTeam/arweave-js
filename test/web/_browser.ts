@@ -6,13 +6,37 @@ import {
   getInstalledBrowsers,
   getVersionComparator,
 } from "@puppeteer/browsers";
-import { existsSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { homedir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { extname, join, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
+
+// PermawebOS wallet extension, Chrome build: provides window.arweaveWallet
+const walletExtension = fileURLToPath(
+  new URL("../fixtures/permawebos-chrome-0.2.25.zip", import.meta.url)
+);
+
+// unzip, or Windows' own tar.exe, which reads zip
+function unzip(zip: string, dir: string) {
+  const [command, args] =
+    process.platform === "win32"
+      ? [
+          join(process.env.SystemRoot!, "System32", "tar.exe"),
+          ["-xf", zip, "-C", dir],
+        ]
+      : ["unzip", ["-q", zip, "-d", dir]];
+  const result = spawnSync(command, args, { stdio: "inherit" });
+  if (result.status !== 0) {
+    throw new Error(
+      `${command} could not unpack ${zip}: ${result.error ?? `exit ${result.status}`}`
+    );
+  }
+}
 
 /**
  * PUPPETEER_EXECUTABLE_PATH, else the installed Google Chrome, else the newest
@@ -59,7 +83,8 @@ const types: Record<string, string> = {
 
 /**
  * Serves the packed package from the harness's consumer project and opens
- * test/web/index.html in headless Chrome. `open(path)` opens another page.
+ * test/web/index.html in headless Chrome, with the wallet extension installed.
+ * `open(path)` opens another page. ARWEAVE_HEADED shows the browser, slowed down.
  */
 export async function openPage() {
   const pkgDir = process.env.ARWEAVE_PACKAGE_DIR;
@@ -92,7 +117,18 @@ export async function openPage() {
   await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
   const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 
-  const browser = await puppeteer.launch({ executablePath: await findChrome() });
+  const extensionDir = mkdtempSync(join(tmpdir(), "arweave-wallet-extension-"));
+  unzip(walletExtension, extensionDir);
+
+  const headed = Boolean(process.env.ARWEAVE_HEADED);
+  const browser = await puppeteer.launch({
+    executablePath: await findChrome(),
+    enableExtensions: true,
+    pipe: true,
+    ...(headed && { headless: false, slowMo: 100, defaultViewport: null }),
+  });
+  // installed before any page opens, so its content script reaches them all
+  const { id: extensionId } = await browser.installExtension(extensionDir);
 
   const open = async (path: string) => {
     const page = await browser.newPage();
@@ -114,7 +150,8 @@ export async function openPage() {
   const close = async () => {
     await browser.close();
     server.close();
+    rmSync(extensionDir, { recursive: true, force: true });
   };
 
-  return { page, open, close };
+  return { page, open, close, browser, extensionId };
 }
