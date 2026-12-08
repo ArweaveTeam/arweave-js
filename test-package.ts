@@ -1,8 +1,8 @@
 /**
- * npm test                      # typecheck, build, pack, install, node --test
+ * npm test                      # typecheck, build, pack, install, node + browser suites
  * npm test -- --no-build        # fast loop for test-only edits
  * npm test -- --keep            # leave the consumer project for inspection
- * npm run test:web              # browser suite
+ * npm test -- --web-only        # skip the node suite, run only the browser suite
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -45,20 +45,39 @@ try {
   );
   npm(tmp, "install", "--no-audit", "--no-fund", join(tmp, filename));
 
-  step("copy test/");
-  cpSync("test", join(tmp, "test"), {
-    recursive: true,
-    filter: (src) => src !== join("test", "web"),
-  });
+  let nodeSuiteStatus: number | null = 0;
+  if (!args.includes("--web-only")) {
+    step("copy test/");
+    cpSync("test", join(tmp, "test"), {
+      recursive: true,
+      filter: (src) => src !== join("test", "web"),
+    });
 
-  step("node --test");
-  const { status } = spawnSync(
+    step("node --test: node suite, in the consumer");
+    nodeSuiteStatus = spawnSync(
+      process.execPath,
+      ["--test", "test/**/*.test.ts"],
+      { cwd: tmp, stdio: "inherit" }
+    ).status;
+  }
+
+  // runs from the repo for puppeteer-core; the page loads the consumer's package
+  step("node --test: browser suite, headless Chrome");
+  const browserSuite = spawnSync(
     process.execPath,
-    ["--test", "test/**/*.test.ts"],
-    { cwd: tmp, stdio: "inherit" }
+    ["--test", "test/web/*.test.ts"],
+    { stdio: "inherit", env: { ...process.env, ARWEAVE_PACKAGE_DIR: tmp } }
   );
-  process.exitCode = status ?? 1;
-  if (status === 0) console.log("NOW RUN => 'npm run test:web'");
+
+  if (browserSuite.status !== 0) {
+    console.log(
+      "> browser suite failed. If Chrome could not be found, you may need to run:\n" +
+        "  npx @puppeteer/browsers install chrome@stable --path ~/.cache/puppeteer"
+    );
+  }
+
+  process.exitCode =
+    nodeSuiteStatus === 0 && browserSuite.status === 0 ? 0 : 1;
 } finally {
   if (args.includes("--keep")) console.log(`kept ${tmp}`);
   else rmSync(tmp, { recursive: true, force: true });

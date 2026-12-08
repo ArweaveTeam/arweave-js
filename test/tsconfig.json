@@ -11,6 +11,5 @@
       "arweave/*": ["../*"]
     }
   },
-  "include": ["."],
-  "exclude": ["web"]
+  "include": ["."]
 }

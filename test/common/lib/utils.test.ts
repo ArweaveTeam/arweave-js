@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import * as utils from "arweave/node/lib/utils.js";
-
+// Expected values generated with node's Buffer, independent of the implementation under test.
+import vectors from "../../fixtures/base64-vectors.json" with { type: "json" };
 
 const nonStrings = [
   false,
@@ -12,20 +13,6 @@ const nonStrings = [
   { test: "hello" },
   [],
   ["1"],
-];
-
-// Expected values generated with node's Buffer, independent of the implementation under test.
-const vectors = [
-  { bytes: [], b64: "", b64Url: "" },
-  { bytes: [0], b64: "AA==", b64Url: "AA" },
-  { bytes: [0, 7], b64: "AAc=", b64Url: "AAc" },
-  { bytes: [0, 7, 14], b64: "AAcO", b64Url: "AAcO" },
-  { bytes: [0, 7, 14, 21, 28], b64: "AAcOFRw=", b64Url: "AAcOFRw" },
-  {
-    bytes: [0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98],
-    b64: "AAcOFRwjKjE4P0ZNVFti",
-    b64Url: "AAcOFRwjKjE4P0ZNVFti",
-  },
 ];
 
 describe("Common Utils", function () {

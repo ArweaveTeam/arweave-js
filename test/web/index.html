@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>arweave-js browser tests</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "arweave": "/node_modules/arweave/web/index.js",
+          "bignumber.js": "/node_modules/bignumber.js/dist/bignumber.mjs"
+        }
+      }
+    </script>
+    <script type="module">
+      import Arweave from "arweave";
+
+      globalThis.arweave = Arweave.init({
+        host: "arweave.net",
+        port: 443,
+        protocol: "https",
+        logging: false,
+      });
+    </script>
+  </head>
+</html>

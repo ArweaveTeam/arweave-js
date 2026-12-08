@@ -16,7 +16,6 @@
     "profile:web": "esbuild web/index.js --bundle --minify --format=iife --target=es2022 --analyze --outfile=dist/web.profile.js",
     "prepublishOnly": "npm run build",
     "test": "tsc -p tsconfig.json && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON test-package.ts",
-    "test:web": "npm run build && tsc --noEmit -p tsconfig.webtests.json && esbuild test/web/web.ts --bundle --format=iife --target=es2022 --outfile=bundles/webtests.bundle.js && opener test/web/web.html",
     "prettier:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
     "prettier:write": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "version": "npm run prettier:write && git add -A src && git add -A test",
@@ -48,13 +47,11 @@
   },
   "homepage": "https://github.com/ArweaveTeam/arweave-js#readme",
   "devDependencies": {
-    "@types/chai": "^4.3.1",
-    "@types/mocha": "^10.0.1",
+    "@puppeteer/browsers": "^3.3.1",
     "@types/node": "^26.6.10",
-    "chai": "^4.3.6",
     "esbuild": "^0.28.2",
-    "opener": "^1.5.2",
     "prettier": "^2.8.1",
+    "puppeteer-core": "^26.0.0",
     "tsc-alias": "^1.9.2",
     "typescript": "^6.0.3"
   },
