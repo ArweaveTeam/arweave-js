@@ -4,5 +4,5 @@
     "noEmit": true,
     "rootDir": "."
   },
-  "include": ["src/common", "src/node", "build.ts", "test-package.ts"]
+  "include": [ "src/common", "src/node", "build.mts", "test-package.mts" ]
 }

@@ -11,11 +11,11 @@
     "bundles"
   ],
   "scripts": {
-    "build": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON build.ts",
-    "clean": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON build.ts --clean",
+    "build": "node build.mts",
+    "clean": "node build.mts --clean",
     "profile:web": "esbuild web/index.js --bundle --minify --format=iife --target=es2022 --analyze --outfile=dist/web.profile.js",
     "prepublishOnly": "npm run build",
-    "test": "tsc -p tsconfig.json && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON test-package.ts",
+    "test": "tsc -p tsconfig.json && node test-package.mts",
     "prettier:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
     "prettier:write": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "version": "npm run prettier:write && git add -A src && git add -A test",
