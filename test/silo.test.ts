@@ -3,7 +3,6 @@ import { describe, it } from "node:test";
 import { SiloResource } from "arweave/node/silo.js";
 import { arweaveInstance } from "./_instance.ts";
 
-
 const arweave = arweaveInstance();
 
 describe("Silo", function () {
@@ -74,15 +73,23 @@ describe("Silo", function () {
     assert.ok(misdecrypted instanceof Error);
   });
 
-  it("should get Silo data from the network", { timeout: 20000 }, async function () {
-    const decrypted = Buffer.from(await arweave.silo.get("thing.1"));
+  it(
+    "should get Silo data from the network",
+    { timeout: 20000 },
+    async function () {
+      const decrypted = Buffer.from(await arweave.silo.get("thing.1"));
 
-    assert.ok(decrypted.toString().includes("<title>Hello world!</title>"));
-  });
+      assert.ok(decrypted.toString().includes("<title>Hello world!</title>"));
+    }
+  );
 
-  it("should throw when no Silo transaction exists", { timeout: 20000 }, async function () {
-    await assert.rejects(arweave.silo.get("missing.1"), {
-      message: /No data could be found for the Silo URI/,
-    });
-  });
+  it(
+    "should throw when no Silo transaction exists",
+    { timeout: 20000 },
+    async function () {
+      await assert.rejects(arweave.silo.get("missing.1"), {
+        message: /No data could be found for the Silo URI/,
+      });
+    }
+  );
 });

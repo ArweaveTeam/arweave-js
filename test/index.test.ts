@@ -9,7 +9,6 @@ import { Wallets } from "arweave/node/wallets.js";
 
 import { arweaveInstance, initInstance } from "./_instance.ts";
 
-
 const arweave = arweaveInstance();
 
 describe("Initialization", function () {

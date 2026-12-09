@@ -3,7 +3,6 @@ import { describe, it } from "node:test";
 import { readFileSync } from "fs";
 import { arweaveInstance } from "./_instance.ts";
 
-
 const arweave = arweaveInstance();
 
 const readFixture = (name: string) =>
@@ -35,19 +34,23 @@ describe("Blocks", function () {
     "hash_list_merkle",
   ];
 
-  it("should get block's data by its indep_hash", { timeout }, async function () {
-    // given
-    // https://arweave.net/block/hash/zbUPQFA4ybnd8h99KI9Iqh4mogXJibr0syEwuJPrFHhOhld7XBMOUDeXfsIGvYDp
-    const blockIndepHash =
-      "zbUPQFA4ybnd8h99KI9Iqh4mogXJibr0syEwuJPrFHhOhld7XBMOUDeXfsIGvYDp";
-    const expectedResult = readFixture(`block_${blockIndepHash}.json`);
+  it(
+    "should get block's data by its indep_hash",
+    { timeout },
+    async function () {
+      // given
+      // https://arweave.net/block/hash/zbUPQFA4ybnd8h99KI9Iqh4mogXJibr0syEwuJPrFHhOhld7XBMOUDeXfsIGvYDp
+      const blockIndepHash =
+        "zbUPQFA4ybnd8h99KI9Iqh4mogXJibr0syEwuJPrFHhOhld7XBMOUDeXfsIGvYDp";
+      const expectedResult = readFixture(`block_${blockIndepHash}.json`);
 
-    // when
-    const result = (await arweave.blocks.get(blockIndepHash)) as any; // note: any to be able to access object values by keys.
+      // when
+      const result = (await arweave.blocks.get(blockIndepHash)) as any; // note: any to be able to access object values by keys.
 
-    // then
-    assert.deepEqual(expectedResult, result);
-  });
+      // then
+      assert.deepEqual(expectedResult, result);
+    }
+  );
 
   it("should get block's data by its height", { timeout }, async function () {
     // given

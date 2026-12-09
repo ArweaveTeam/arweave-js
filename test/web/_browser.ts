@@ -33,7 +33,9 @@ function unzip(zip: string, dir: string) {
   const result = spawnSync(command, args, { stdio: "inherit" });
   if (result.status !== 0) {
     throw new Error(
-      `${command} could not unpack ${zip}: ${result.error ?? `exit ${result.status}`}`
+      `${command} could not unpack ${zip}: ${
+        result.error ?? `exit ${result.status}`
+      }`
     );
   }
 }
@@ -139,7 +141,10 @@ export async function openPage() {
   const errors: string[] = [];
   const page = await browser.newPage();
   page.on("pageerror", (error) => errors.push(String(error)));
-  page.on("console", (msg) => msg.type() === "error" && errors.push(msg.text()));
+  page.on(
+    "console",
+    (msg) => msg.type() === "error" && errors.push(msg.text())
+  );
   await page.goto(origin + "/");
   await page
     .waitForFunction(() => "arweave" in globalThis, { timeout: 10_000 })

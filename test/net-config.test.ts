@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { getDefaultConfig } from "arweave/web/net-config.js";
 
-
 describe("Net Config", function () {
   const timeout = 2_000;
 
@@ -25,19 +24,23 @@ describe("Net Config", function () {
     assert.equal(ipv6.port, 443);
   });
 
-  it("should remove first subdomain when appropriate", { timeout }, async () => {
-    const subdomain = getDefaultConfig("https", "arnsname.example.com");
-    assert.equal(subdomain.protocol, "https");
-    assert.equal(subdomain.host, "example.com");
-    assert.equal(subdomain.port, undefined);
-    const generated = getDefaultConfig(
-      "https",
-      "ngnrj2ntoigcuduz2xwowwzaxojwinwb7qugblukljxkhrymozaq.example.com"
-    );
-    assert.equal(generated.protocol, "https");
-    assert.equal(generated.host, "example.com");
-    assert.equal(generated.port, undefined);
-  });
+  it(
+    "should remove first subdomain when appropriate",
+    { timeout },
+    async () => {
+      const subdomain = getDefaultConfig("https", "arnsname.example.com");
+      assert.equal(subdomain.protocol, "https");
+      assert.equal(subdomain.host, "example.com");
+      assert.equal(subdomain.port, undefined);
+      const generated = getDefaultConfig(
+        "https",
+        "ngnrj2ntoigcuduz2xwowwzaxojwinwb7qugblukljxkhrymozaq.example.com"
+      );
+      assert.equal(generated.protocol, "https");
+      assert.equal(generated.host, "example.com");
+      assert.equal(generated.port, undefined);
+    }
+  );
 
   it("should let ip addresses pass through", { timeout }, async () => {
     const ipv4 = getDefaultConfig("https", "123.123.123.123");

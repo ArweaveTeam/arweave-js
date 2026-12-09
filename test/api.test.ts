@@ -22,16 +22,20 @@ describe("API", function () {
     assert.equal(typeof res.data, "object");
     assert.ok(!(res.data instanceof ArrayBuffer));
   });
-  it('should GET binary requests, using "axios" responseType', { timeout }, async function () {
-    const res = await arweave.api.get(idBinary, {
-      responseType: "arraybuffer",
-    });
-    assert.equal(res.ok, true, `!res.ok status: ${res.status}`);
-    assert.equal(res.bodyUsed, true, `!res.bodyUsed status: ${res.status}`);
-    assert.equal(res.headers.get("content-type"), "image/jpeg");
-    assert.equal(typeof res.data, "object");
-    assert.ok(res.data instanceof ArrayBuffer);
-  });
+  it(
+    'should GET binary requests, using "axios" responseType',
+    { timeout },
+    async function () {
+      const res = await arweave.api.get(idBinary, {
+        responseType: "arraybuffer",
+      });
+      assert.equal(res.ok, true, `!res.ok status: ${res.status}`);
+      assert.equal(res.bodyUsed, true, `!res.bodyUsed status: ${res.status}`);
+      assert.equal(res.headers.get("content-type"), "image/jpeg");
+      assert.equal(typeof res.data, "object");
+      assert.ok(res.data instanceof ArrayBuffer);
+    }
+  );
   it("should GET text requests", { timeout }, async function () {
     const res = await arweave.api.get(idText);
     assert.equal(res.ok, true);
@@ -40,10 +44,13 @@ describe("API", function () {
     assert.equal(typeof res.data, "string");
   });
 
-  it("should POST GQL queries return a list of results", { timeout }, async function () {
-    const txs = (
-      await arweave.api.post("/graphql", {
-        query: `
+  it(
+    "should POST GQL queries return a list of results",
+    { timeout },
+    async function () {
+      const txs = (
+        await arweave.api.post("/graphql", {
+          query: `
       {
         transactions(
           tags: [
@@ -57,12 +64,13 @@ describe("API", function () {
           }
         }
       }`,
-      })
-    ).data.data.transactions.edges;
+        })
+      ).data.data.transactions.edges;
 
-    assert.ok(Array.isArray(txs));
-    assert.ok(txs.length > 0);
-  });
+      assert.ok(Array.isArray(txs));
+      assert.ok(txs.length > 0);
+    }
+  );
 });
 
 describe("API timeout", function () {

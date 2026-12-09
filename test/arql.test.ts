@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { arweaveInstance } from "./_instance.ts";
 
-
 const arweave = arweaveInstance();
 
 const siloTxId = "Sgmyo7nUqPpVQWUfK72p5yIpd85QQbhGaWAF-I8L6yE";
@@ -13,27 +12,35 @@ const otherSiloTxId = "TlwKj-xyQ3vhbi0HU7HTWHfgHamDuntDFt7qR57_yqw";
 describe("ArQL (emulated with GQL)", function () {
   const timeout = 30_000;
 
-  it("should resolve an equals expression on a tag", { timeout }, async function () {
-    const results = await arweave.arql({
-      op: "equals",
-      expr1: "Silo-Name",
-      expr2: siloAccessKey,
-    });
+  it(
+    "should resolve an equals expression on a tag",
+    { timeout },
+    async function () {
+      const results = await arweave.arql({
+        op: "equals",
+        expr1: "Silo-Name",
+        expr2: siloAccessKey,
+      });
 
-    assert.ok(Array.isArray(results));
-    assert.ok(results.includes(siloTxId));
-  });
+      assert.ok(Array.isArray(results));
+      assert.ok(results.includes(siloTxId));
+    }
+  );
 
-  it("should resolve an equals expression on the 'from' pseudo tag", { timeout }, async function () {
-    const results = await arweave.arql({
-      op: "equals",
-      expr1: "from",
-      expr2: "hnRI7JoN2vpv__w90o4MC_ybE9fse6SUemwQeY8hFxM",
-    });
+  it(
+    "should resolve an equals expression on the 'from' pseudo tag",
+    { timeout },
+    async function () {
+      const results = await arweave.arql({
+        op: "equals",
+        expr1: "from",
+        expr2: "hnRI7JoN2vpv__w90o4MC_ybE9fse6SUemwQeY8hFxM",
+      });
 
-    assert.ok(Array.isArray(results));
-    assert.equal(results.length, 0);
-  });
+      assert.ok(Array.isArray(results));
+      assert.equal(results.length, 0);
+    }
+  );
 
   it("should narrow results with 'and'", { timeout }, async function () {
     const results = await arweave.arql({
@@ -46,16 +53,20 @@ describe("ArQL (emulated with GQL)", function () {
     assert.ok(results.includes(siloTxId));
   });
 
-  it("should return no results for an unsatisfiable 'and'", { timeout }, async function () {
-    const results = await arweave.arql({
-      op: "and",
-      expr1: { op: "equals", expr1: "Silo-Name", expr2: siloAccessKey },
-      expr2: { op: "equals", expr1: "Silo-Name", expr2: otherSiloAccessKey },
-    });
+  it(
+    "should return no results for an unsatisfiable 'and'",
+    { timeout },
+    async function () {
+      const results = await arweave.arql({
+        op: "and",
+        expr1: { op: "equals", expr1: "Silo-Name", expr2: siloAccessKey },
+        expr2: { op: "equals", expr1: "Silo-Name", expr2: otherSiloAccessKey },
+      });
 
-    assert.ok(Array.isArray(results));
-    assert.equal(results.length, 0);
-  });
+      assert.ok(Array.isArray(results));
+      assert.equal(results.length, 0);
+    }
+  );
 
   it("should union results with 'or'", { timeout }, async function () {
     const results = await arweave.arql({
