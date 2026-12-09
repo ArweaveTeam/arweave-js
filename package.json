@@ -51,7 +51,7 @@
     "@puppeteer/browsers": "^3.3.1",
     "@types/node": "^26.6.10",
     "esbuild": "^0.28.2",
-    "prettier": "^2.8.1",
+    "prettier": "^3.10.2",
     "puppeteer-core": "^26.0.0",
     "tsc-alias": "^1.9.2",
     "typescript": "^6.0.3"

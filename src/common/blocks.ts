@@ -29,7 +29,10 @@ export default class Blocks {
   private static readonly HASH_ENDPOINT = "block/hash/";
   private static readonly HEIGHT_ENDPOINT = "block/height/";
 
-  constructor(private readonly api: Api, private readonly network: Network) {}
+  constructor(
+    private readonly api: Api,
+    private readonly network: Network
+  ) {}
 
   /**
    * Gets a block by its "indep_hash"
