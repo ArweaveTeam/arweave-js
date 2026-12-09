@@ -35,8 +35,8 @@ Arweave.init = function (apiConfig: ApiConfig = {}): Arweave {
   const locationPort = location.port
     ? parseInt(location.port)
     : locationProtocol == "https"
-    ? 443
-    : 80;
+      ? 443
+      : 80;
 
   const defaultConfig = getDefaultConfig(locationProtocol, locationHost);
 

@@ -4,7 +4,6 @@ import { arweaveInstance, initInstance } from "./_instance.ts";
 import jwk from "./fixtures/arweave-keyfile-fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw.json" with { type: "json" };
 import fixture from "./fixtures/node_driver_crypto.json" with { type: "json" };
 
-
 const arweave = arweaveInstance();
 
 const digestRegex = /^[a-z0-9-_]{43}$/i;
@@ -117,32 +116,52 @@ describe("Signature verification", function () {
   const timeout = 20000;
   const data = arweave.utils.stringToBuffer(fixture.signedData);
 
-  it("should verify a signature made by the node:crypto driver", { timeout }, async function () {
-    const signature = arweave.utils.b64UrlToBuffer(fixture.signatureMaxSalt);
+  it(
+    "should verify a signature made by the node:crypto driver",
+    { timeout },
+    async function () {
+      const signature = arweave.utils.b64UrlToBuffer(fixture.signatureMaxSalt);
 
-    assert.equal(await arweave.crypto.verify(jwk.n, data, signature), true);
-  });
+      assert.equal(await arweave.crypto.verify(jwk.n, data, signature), true);
+    }
+  );
 
   // Before salt length recovery, only 0, 32 and the maximum (478) verified
   for (const saltLength of [0, 20, 32, 64, 478]) {
-    it(`should verify a signature with salt length ${saltLength}`, { timeout }, async function () {
-      const signature = await arweave.crypto.sign(jwk, data, { saltLength });
+    it(
+      `should verify a signature with salt length ${saltLength}`,
+      { timeout },
+      async function () {
+        const signature = await arweave.crypto.sign(jwk, data, { saltLength });
 
-      assert.equal(await arweave.crypto.verify(jwk.n, data, signature), true);
-    });
+        assert.equal(await arweave.crypto.verify(jwk.n, data, signature), true);
+      }
+    );
   }
 
-  it("should reject a tampered signature or tampered data", { timeout }, async function () {
-    const signature = await arweave.crypto.sign(jwk, data, { saltLength: 20 });
+  it(
+    "should reject a tampered signature or tampered data",
+    { timeout },
+    async function () {
+      const signature = await arweave.crypto.sign(jwk, data, {
+        saltLength: 20,
+      });
 
-    const badSignature = Uint8Array.from(signature);
-    badSignature[10] ^= 1;
-    assert.equal(await arweave.crypto.verify(jwk.n, data, badSignature), false);
+      const badSignature = Uint8Array.from(signature);
+      badSignature[10] ^= 1;
+      assert.equal(
+        await arweave.crypto.verify(jwk.n, data, badSignature),
+        false
+      );
 
-    const badData = Uint8Array.from(data);
-    badData[0] ^= 1;
-    assert.equal(await arweave.crypto.verify(jwk.n, badData, signature), false);
-  });
+      const badData = Uint8Array.from(data);
+      badData[0] ^= 1;
+      assert.equal(
+        await arweave.crypto.verify(jwk.n, badData, signature),
+        false
+      );
+    }
+  );
 });
 
 describe("HTTP errors", function () {

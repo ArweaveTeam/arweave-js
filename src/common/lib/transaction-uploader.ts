@@ -68,7 +68,10 @@ export class TransactionUploader {
     return Math.trunc((this.uploadedChunks / this.totalChunks) * 100);
   }
 
-  constructor(private api: Api, transaction: Transaction) {
+  constructor(
+    private api: Api,
+    transaction: Transaction
+  ) {
     if (transaction.format !== 2) {
       throw new Error(`Only format 2 transactions can be uploaded`);
     }

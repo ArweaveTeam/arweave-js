@@ -5,7 +5,6 @@ import { jwkTopem } from "arweave/node/lib/crypto/pem.js";
 import { NodeCryptoDriver } from "arweave/node/lib/crypto/node-driver.js";
 import jwk from "./fixtures/arweave-keyfile-fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw.json" with { type: "json" };
 
-
 // Node's own PKCS#1 encoder is the reference.
 const nodePrivatePem = (k: any) =>
   createPrivateKey({ key: k, format: "jwk" }).export({

@@ -247,7 +247,11 @@ describe("Wallets and keys", function () {
             e: wallet.e,
             ownerBytes: owner.byteLength,
             verifiesOwn: await Arweave.crypto.verify(wallet.n, data, signature),
-            verifiesOther: await Arweave.crypto.verify(other.n, data, signature),
+            verifiesOther: await Arweave.crypto.verify(
+              other.n,
+              data,
+              signature
+            ),
             address: await arweave.wallets.jwkToAddress(wallet),
             ownerHash: Arweave.utils.bufferTob64Url(
               await Arweave.crypto.hash(owner)
@@ -308,75 +312,72 @@ describe("Wallets and keys", function () {
 });
 
 describe("Transactions", function () {
-  it("should create and sign transactions", { timeout: 5000 }, async function () {
-    const result = await page.evaluate(async () => {
-      const wallet = await arweave.wallets.generate();
+  it(
+    "should create and sign transactions",
+    { timeout: 5000 },
+    async function () {
+      const result = await page.evaluate(async () => {
+        const wallet = await arweave.wallets.generate();
 
-      const transaction = await arweave.createTransaction(
-        { data: "test" },
-        wallet
+        const transaction = await arweave.createTransaction(
+          { data: "test" },
+          wallet
+        );
+
+        transaction.addTag("test-tag-1", "test-value-1");
+        transaction.addTag("test-tag-2", "test-value-2");
+        transaction.addTag("test-tag-3", "test-value-3");
+
+        const unsigned = {
+          type: transaction.constructor.name,
+          data: transaction.get("data"),
+          reward: transaction.reward,
+        };
+
+        await arweave.transactions.sign(transaction, wallet);
+
+        const signed = {
+          keys: Object.keys(transaction),
+          signature: transaction.signature,
+          id: transaction.id,
+          verified: await arweave.transactions.verify(transaction),
+        };
+
+        //@ts-ignore
+        // Needs ts-ignoring as tags are readonly so chaning the tag like this isn't
+        // normally an allowed operation, but it's a test, so...
+        transaction.tags[1].value = "dGVzdDI";
+
+        const verifiedWithModififedTags =
+          await arweave.transactions.verify(transaction);
+
+        return { ...unsigned, ...signed, verifiedWithModififedTags };
+      });
+
+      assert.equal(result.type, "Transaction");
+
+      assert.equal(result.data, "dGVzdA");
+
+      assert.match(result.reward, /^[0-9]+$/);
+
+      assert.ok(
+        ["id", "data", "tags", "signature", "reward", "owner", "last_tx"].every(
+          (key) => result.keys.includes(key)
+        )
       );
 
-      transaction.addTag("test-tag-1", "test-value-1");
-      transaction.addTag("test-tag-2", "test-value-2");
-      transaction.addTag("test-tag-3", "test-value-3");
+      assert.match(result.signature, /^[a-z0-9-_]+$/i);
 
-      const unsigned = {
-        type: transaction.constructor.name,
-        data: transaction.get("data"),
-        reward: transaction.reward,
-      };
+      assert.match(result.id, digestRegex);
 
-      await arweave.transactions.sign(transaction, wallet);
+      assert.equal(typeof result.verified, "boolean");
+      assert.equal(result.verified, true);
 
-      const signed = {
-        keys: Object.keys(transaction),
-        signature: transaction.signature,
-        id: transaction.id,
-        verified: await arweave.transactions.verify(transaction),
-      };
+      assert.equal(typeof result.verifiedWithModififedTags, "boolean");
 
-      //@ts-ignore
-      // Needs ts-ignoring as tags are readonly so chaning the tag like this isn't
-      // normally an allowed operation, but it's a test, so...
-      transaction.tags[1].value = "dGVzdDI";
-
-      const verifiedWithModififedTags = await arweave.transactions.verify(
-        transaction
-      );
-
-      return { ...unsigned, ...signed, verifiedWithModififedTags };
-    });
-
-    assert.equal(result.type, "Transaction");
-
-    assert.equal(result.data, "dGVzdA");
-
-    assert.match(result.reward, /^[0-9]+$/);
-
-    assert.ok(
-      [
-        "id",
-        "data",
-        "tags",
-        "signature",
-        "reward",
-        "owner",
-        "last_tx",
-      ].every((key) => result.keys.includes(key))
-    );
-
-    assert.match(result.signature, /^[a-z0-9-_]+$/i);
-
-    assert.match(result.id, digestRegex);
-
-    assert.equal(typeof result.verified, "boolean");
-    assert.equal(result.verified, true);
-
-    assert.equal(typeof result.verifiedWithModififedTags, "boolean");
-
-    assert.equal(result.verifiedWithModififedTags, false);
-  });
+      assert.equal(result.verifiedWithModififedTags, false);
+    }
+  );
 
   it(
     "should create and sign transactions using external implicit wallet",
@@ -404,9 +405,8 @@ describe("Transactions", function () {
 
   it("should get transaction info", { timeout: 5000 }, async function () {
     const result = await page.evaluate(async (liveDataTxid) => {
-      const transactionStatus = await arweave.transactions.getStatus(
-        liveDataTxid
-      );
+      const transactionStatus =
+        await arweave.transactions.getStatus(liveDataTxid);
       const transaction = await arweave.transactions.get(liveDataTxid);
 
       const data = transaction.get("data", { decode: true, string: true });
@@ -478,51 +478,59 @@ describe("Transactions", function () {
 });
 
 describe("Encryption", function () {
-  it("should encrypt and decrypt using key round trip", { timeout: 5000 }, async function () {
-    const text = "some data to encrypt";
+  it(
+    "should encrypt and decrypt using key round trip",
+    { timeout: 5000 },
+    async function () {
+      const text = "some data to encrypt";
 
-    const result = await page.evaluate(async (text) => {
-      const data = Arweave.utils.stringToBuffer(text);
+      const result = await page.evaluate(async (text) => {
+        const data = Arweave.utils.stringToBuffer(text);
 
-      const key = crypto.getRandomValues(new Uint8Array(32));
+        const key = crypto.getRandomValues(new Uint8Array(32));
 
-      const encrypted = await Arweave.crypto.encrypt(data, key);
+        const encrypted = await Arweave.crypto.encrypt(data, key);
 
-      const decrypted = await Arweave.crypto.decrypt(encrypted, key);
+        const decrypted = await Arweave.crypto.decrypt(encrypted, key);
 
-      return {
-        length: encrypted.length,
-        decrypted: Arweave.utils.bufferToString(decrypted),
-      };
-    }, text);
+        return {
+          length: encrypted.length,
+          decrypted: Arweave.utils.bufferToString(decrypted),
+        };
+      }, text);
 
-    assert.equal(result.length, 48);
+      assert.equal(result.length, 48);
 
-    assert.equal(result.decrypted, text);
-  });
+      assert.equal(result.decrypted, text);
+    }
+  );
 
-  it("should encrypt and decrypt using passphrase round trip", { timeout: 5000 }, async function () {
-    const text = "some data to encrypt";
+  it(
+    "should encrypt and decrypt using passphrase round trip",
+    { timeout: 5000 },
+    async function () {
+      const text = "some data to encrypt";
 
-    const result = await page.evaluate(async (text) => {
-      const data = Arweave.utils.stringToBuffer(text);
+      const result = await page.evaluate(async (text) => {
+        const data = Arweave.utils.stringToBuffer(text);
 
-      const key = "super-secret-password";
+        const key = "super-secret-password";
 
-      const encrypted = await Arweave.crypto.encrypt(data, key);
+        const encrypted = await Arweave.crypto.encrypt(data, key);
 
-      const decrypted = await Arweave.crypto.decrypt(encrypted, key);
+        const decrypted = await Arweave.crypto.decrypt(encrypted, key);
 
-      return {
-        length: encrypted.length,
-        decrypted: Arweave.utils.bufferToString(decrypted),
-      };
-    }, text);
+        return {
+          length: encrypted.length,
+          decrypted: Arweave.utils.bufferToString(decrypted),
+        };
+      }, text);
 
-    assert.equal(result.length, 48);
+      assert.equal(result.length, 48);
 
-    assert.equal(result.decrypted, text);
-  });
+      assert.equal(result.decrypted, text);
+    }
+  );
 });
 
 describe("Silo Web", function () {
@@ -551,64 +559,76 @@ describe("Silo Web", function () {
     assert.ok(result.decrypted.includes("<title>Hello world!</title>"));
   });
 
-  it("should pass a Silo transaction roundtrip", { timeout: 10000 }, async function () {
-    const result = await page.evaluate(async () => {
-      const wallet = await arweave.wallets.generate();
+  it(
+    "should pass a Silo transaction roundtrip",
+    { timeout: 10000 },
+    async function () {
+      const result = await page.evaluate(async () => {
+        const wallet = await arweave.wallets.generate();
 
-      const transaction = await arweave.createSiloTransaction(
-        { data: "test data" },
-        wallet,
-        "my-silo-ref.1"
+        const transaction = await arweave.createSiloTransaction(
+          { data: "test data" },
+          wallet,
+          "my-silo-ref.1"
+        );
+
+        const dataSize = transaction.data_size;
+        const byteLength = transaction.data.byteLength.toString();
+
+        await arweave.transactions.sign(transaction, wallet);
+
+        const verified = await arweave.transactions.verify(transaction);
+
+        const decrypted = await arweave.silo.readTransactionData(
+          transaction,
+          "my-silo-ref.1"
+        );
+
+        return {
+          dataSize,
+          byteLength,
+          dataRoot: transaction.data_root,
+          verified,
+          decrypted: Arweave.utils.bufferToString(decrypted),
+        };
+      });
+
+      assert.equal(result.dataSize, result.byteLength);
+      assert.notEqual(result.dataSize, "0");
+
+      assert.notEqual(result.dataRoot, "");
+
+      assert.equal(typeof result.verified, "boolean");
+      assert.equal(result.verified, true);
+
+      assert.equal(typeof result.decrypted, "string");
+      assert.equal(result.decrypted, "test data");
+    }
+  );
+
+  it(
+    "should get Silo data from the network",
+    { timeout: 20000 },
+    async function () {
+      const decrypted = await page.evaluate(async () =>
+        Arweave.utils.bufferToString(await arweave.silo.get("thing.1"))
       );
 
-      const dataSize = transaction.data_size;
-      const byteLength = transaction.data.byteLength.toString();
+      assert.equal(typeof decrypted, "string");
+      assert.ok(decrypted.includes("<title>Hello world!</title>"));
+    }
+  );
 
-      await arweave.transactions.sign(transaction, wallet);
-
-      const verified = await arweave.transactions.verify(transaction);
-
-      const decrypted = await arweave.silo.readTransactionData(
-        transaction,
-        "my-silo-ref.1"
+  it(
+    "should throw when no Silo transaction exists",
+    { timeout: 20000 },
+    async function () {
+      await assert.rejects(
+        page.evaluate(() => arweave.silo.get("missing.1")),
+        { message: /No data could be found for the Silo URI/ }
       );
-
-      return {
-        dataSize,
-        byteLength,
-        dataRoot: transaction.data_root,
-        verified,
-        decrypted: Arweave.utils.bufferToString(decrypted),
-      };
-    });
-
-    assert.equal(result.dataSize, result.byteLength);
-    assert.notEqual(result.dataSize, "0");
-
-    assert.notEqual(result.dataRoot, "");
-
-    assert.equal(typeof result.verified, "boolean");
-    assert.equal(result.verified, true);
-
-    assert.equal(typeof result.decrypted, "string");
-    assert.equal(result.decrypted, "test data");
-  });
-
-  it("should get Silo data from the network", { timeout: 20000 }, async function () {
-    const decrypted = await page.evaluate(async () =>
-      Arweave.utils.bufferToString(await arweave.silo.get("thing.1"))
-    );
-
-    assert.equal(typeof decrypted, "string");
-    assert.ok(decrypted.includes("<title>Hello world!</title>"));
-  });
-
-  it("should throw when no Silo transaction exists", { timeout: 20000 }, async function () {
-    await assert.rejects(
-      page.evaluate(() => arweave.silo.get("missing.1")),
-      { message: /No data could be found for the Silo URI/ }
-    );
-  });
+    }
+  );
 });
 
 describe("GraphQL", function () {
@@ -641,8 +661,11 @@ describe("GraphQL", function () {
     assert.ok(txs.length > 0);
   });
 
-  it("should return an empty list when no results are found", { timeout }, async function () {
-    const txs = await edges(`
+  it(
+    "should return an empty list when no results are found",
+    { timeout },
+    async function () {
+      const txs = await edges(`
       {
         transactions(
           owners: ["hnRI7JoN2vpv__w90o4MC_ybE9fse6SUemwQeY8hFxM"]
@@ -655,9 +678,10 @@ describe("GraphQL", function () {
         }
       }`);
 
-    assert.ok(Array.isArray(txs));
-    assert.equal(txs.length, 0);
-  });
+      assert.ok(Array.isArray(txs));
+      assert.equal(txs.length, 0);
+    }
+  );
 });
 
 describe("ArQL (emulated with GQL)", function () {
@@ -670,27 +694,35 @@ describe("ArQL (emulated with GQL)", function () {
   const otherSiloAccessKey = "I5/Hxg5a0DVZBlxtLrTq";
   const otherSiloTxId = "TlwKj-xyQ3vhbi0HU7HTWHfgHamDuntDFt7qR57_yqw";
 
-  it("should resolve an equals expression on a tag", { timeout }, async function () {
-    const results = await arql({
-      op: "equals",
-      expr1: "Silo-Name",
-      expr2: siloAccessKey,
-    });
+  it(
+    "should resolve an equals expression on a tag",
+    { timeout },
+    async function () {
+      const results = await arql({
+        op: "equals",
+        expr1: "Silo-Name",
+        expr2: siloAccessKey,
+      });
 
-    assert.ok(Array.isArray(results));
-    assert.ok(results.includes(siloTxId));
-  });
+      assert.ok(Array.isArray(results));
+      assert.ok(results.includes(siloTxId));
+    }
+  );
 
-  it("should resolve an equals expression on the 'from' pseudo tag", { timeout }, async function () {
-    const results = await arql({
-      op: "equals",
-      expr1: "from",
-      expr2: "hnRI7JoN2vpv__w90o4MC_ybE9fse6SUemwQeY8hFxM",
-    });
+  it(
+    "should resolve an equals expression on the 'from' pseudo tag",
+    { timeout },
+    async function () {
+      const results = await arql({
+        op: "equals",
+        expr1: "from",
+        expr2: "hnRI7JoN2vpv__w90o4MC_ybE9fse6SUemwQeY8hFxM",
+      });
 
-    assert.ok(Array.isArray(results));
-    assert.equal(results.length, 0);
-  });
+      assert.ok(Array.isArray(results));
+      assert.equal(results.length, 0);
+    }
+  );
 
   it("should narrow results with 'and'", { timeout }, async function () {
     const results = await arql({
@@ -703,16 +735,20 @@ describe("ArQL (emulated with GQL)", function () {
     assert.ok(results.includes(siloTxId));
   });
 
-  it("should return no results for an unsatisfiable 'and'", { timeout }, async function () {
-    const results = await arql({
-      op: "and",
-      expr1: { op: "equals", expr1: "Silo-Name", expr2: siloAccessKey },
-      expr2: { op: "equals", expr1: "Silo-Name", expr2: otherSiloAccessKey },
-    });
+  it(
+    "should return no results for an unsatisfiable 'and'",
+    { timeout },
+    async function () {
+      const results = await arql({
+        op: "and",
+        expr1: { op: "equals", expr1: "Silo-Name", expr2: siloAccessKey },
+        expr2: { op: "equals", expr1: "Silo-Name", expr2: otherSiloAccessKey },
+      });
 
-    assert.ok(Array.isArray(results));
-    assert.equal(results.length, 0);
-  });
+      assert.ok(Array.isArray(results));
+      assert.equal(results.length, 0);
+    }
+  );
 
   it("should union results with 'or'", { timeout }, async function () {
     const results = await arql({

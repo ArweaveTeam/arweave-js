@@ -187,8 +187,8 @@ export default class Arweave {
       typeof attributes.data === "string"
         ? ArweaveUtils.stringToBuffer(attributes.data)
         : attributes.data instanceof ArrayBuffer
-        ? new Uint8Array(attributes.data)
-        : attributes.data;
+          ? new Uint8Array(attributes.data)
+          : attributes.data;
 
     if (!(plaintext instanceof Uint8Array)) {
       throw new Error(

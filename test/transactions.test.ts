@@ -9,7 +9,6 @@ import signedV2TxFixture from "./fixtures/signed_v2_tx.json" with { type: "json"
 import signedV1TxFixture from "./fixtures/signed_v1_tx.json" with { type: "json" };
 import denominationFixture from "./fixtures/denomination_rsa_tx.json" with { type: "json" };
 
-
 const arweave = arweaveInstance();
 // const arweaveDirectNode = arweaveInstanceDirectNode();
 
@@ -25,51 +24,54 @@ const liveDataTxidLarge = "fvImVd2Lk5lWe0h__qHqMa0iOOsZ9ebzMQy5uQI3HM8";
 describe("Transactions", function () {
   const timeout = 30000;
 
-  it("should create and sign data transactions", { timeout }, async function () {
-    const wallet = await arweave.wallets.generate();
+  it(
+    "should create and sign data transactions",
+    { timeout },
+    async function () {
+      const wallet = await arweave.wallets.generate();
 
-    const transaction = await arweave.createTransaction(
-      { data: "test" },
-      wallet
-    );
+      const transaction = await arweave.createTransaction(
+        { data: "test" },
+        wallet
+      );
 
-    transaction.addTag("test-tag-1", "test-value-1");
-    transaction.addTag("test-tag-2", "test-value-2");
-    transaction.addTag("test-tag-3", "test-value-3");
+      transaction.addTag("test-tag-1", "test-value-1");
+      transaction.addTag("test-tag-2", "test-value-2");
+      transaction.addTag("test-tag-3", "test-value-3");
 
-    assert.ok(transaction instanceof Transaction);
+      assert.ok(transaction instanceof Transaction);
 
-    assert.equal(transaction.get("data"), "dGVzdA");
+      assert.equal(transaction.get("data"), "dGVzdA");
 
-    assert.match(transaction.last_tx, /^[a-z0-9-_]{64}$/i);
+      assert.match(transaction.last_tx, /^[a-z0-9-_]{64}$/i);
 
-    assert.match(transaction.reward, /^[0-9]+$/);
+      assert.match(transaction.reward, /^[0-9]+$/);
 
-    await arweave.transactions.sign(transaction, wallet);
+      await arweave.transactions.sign(transaction, wallet);
 
-    assert.match(transaction.signature, /^[a-z0-9-_]+$/i);
+      assert.match(transaction.signature, /^[a-z0-9-_]+$/i);
 
-    assert.match(transaction.id, digestRegex);
+      assert.match(transaction.id, digestRegex);
 
-    const verified = await arweave.transactions.verify(transaction);
+      const verified = await arweave.transactions.verify(transaction);
 
-    assert.equal(typeof verified, "boolean");
+      assert.equal(typeof verified, "boolean");
 
-    assert.equal(verified, true);
+      assert.equal(verified, true);
 
-    //@ts-ignore
-    // Needs ts-ignoring as tags are readonly so chaning the tag like this isn't
-    // normally an allowed operation, but it's a test, so...
-    transaction.tags[1].value = "dGVzdDI";
+      //@ts-ignore
+      // Needs ts-ignoring as tags are readonly so chaning the tag like this isn't
+      // normally an allowed operation, but it's a test, so...
+      transaction.tags[1].value = "dGVzdDI";
 
-    const verifiedWithModififedTags = await arweave.transactions.verify(
-      transaction
-    );
+      const verifiedWithModififedTags =
+        await arweave.transactions.verify(transaction);
 
-    assert.equal(typeof verifiedWithModififedTags, "boolean");
+      assert.equal(typeof verifiedWithModififedTags, "boolean");
 
-    assert.equal(verifiedWithModififedTags, false);
-  });
+      assert.equal(verifiedWithModififedTags, false);
+    }
+  );
 
   it("should use JWK.n as transaction owner", { timeout }, async function () {
     const wallet = await arweave.wallets.generate();
@@ -84,31 +86,39 @@ describe("Transactions", function () {
     assert.equal(transaction.get("owner"), wallet.n);
   });
 
-  it("should use the provided transaction owner attribute", { timeout }, async function () {
-    const transaction = await arweave.createTransaction({
-      data: "test",
-      owner: "owner-test-abc",
-    });
+  it(
+    "should use the provided transaction owner attribute",
+    { timeout },
+    async function () {
+      const transaction = await arweave.createTransaction({
+        data: "test",
+        owner: "owner-test-abc",
+      });
 
-    assert.equal(transaction.get("owner"), "owner-test-abc");
-  });
+      assert.equal(transaction.get("owner"), "owner-test-abc");
+    }
+  );
 
-  it("should create and sign valid transactions when no owner or JWK provided", { timeout }, async function () {
-    const wallet = await arweave.wallets.generate();
+  it(
+    "should create and sign valid transactions when no owner or JWK provided",
+    { timeout },
+    async function () {
+      const wallet = await arweave.wallets.generate();
 
-    const transaction = await arweave.createTransaction({
-      data: "test",
-    });
+      const transaction = await arweave.createTransaction({
+        data: "test",
+      });
 
-    await arweave.transactions.sign(transaction, wallet);
+      await arweave.transactions.sign(transaction, wallet);
 
-    assert.equal(transaction.get("owner"), wallet.n);
+      assert.equal(transaction.get("owner"), wallet.n);
 
-    const verified = await arweave.transactions.verify(transaction);
+      const verified = await arweave.transactions.verify(transaction);
 
-    assert.equal(typeof verified, "boolean");
-    assert.equal(verified, true);
-  });
+      assert.equal(typeof verified, "boolean");
+      assert.equal(verified, true);
+    }
+  );
 
   it("should create and sign ar transactions", { timeout }, async function () {
     const wallet = await arweave.wallets.generate();
@@ -134,7 +144,6 @@ describe("Transactions", function () {
   });
 
   it("should work with buffers", { timeout }, async function () {
-
     const wallet = await arweave.wallets.generate();
 
     let data = crypto.randomBytes(100);
@@ -173,9 +182,8 @@ describe("Transactions", function () {
     // normally an allowed operation, but it's a test, so...
     transaction.tags[1].value = "dGVzdDI";
 
-    const verifiedWithModififedTags = await arweave.transactions.verify(
-      transaction
-    );
+    const verifiedWithModififedTags =
+      await arweave.transactions.verify(transaction);
 
     assert.equal(typeof verifiedWithModififedTags, "boolean");
 
@@ -183,9 +191,8 @@ describe("Transactions", function () {
   });
 
   it("should get transaction info", { timeout }, async function () {
-    const transactionStatus = await arweave.transactions.getStatus(
-      liveDataTxid
-    );
+    const transactionStatus =
+      await arweave.transactions.getStatus(liveDataTxid);
     const transaction = await arweave.transactions.get(
       "erO78Ram7nOEYKdSMfsSho1QWC_iko407AryZdJ2Z3k"
     );
@@ -252,12 +259,16 @@ describe("Transactions", function () {
     assert.ok(txDecodeStringData.includes('{"message":"Hello World"}'));
   });
 
-  it("should get transaction data > 12MiB from chunks or gateway", { timeout: 300_000 }, async function () {
-    const data = (await arweave.transactions.getData(liveDataTxidLarge, {
-      decode: true,
-    })) as Uint8Array;
-    assert.equal(data.byteLength, 14166765);
-  });
+  it(
+    "should get transaction data > 12MiB from chunks or gateway",
+    { timeout: 300_000 },
+    async function () {
+      const data = (await arweave.transactions.getData(liveDataTxidLarge, {
+        decode: true,
+      })) as Uint8Array;
+      assert.equal(data.byteLength, 14166765);
+    }
+  );
 
   // it("should get transaction data > 12MiB from a node", async function () {
   //   this.timeout(150000);
@@ -278,176 +289,210 @@ describe("Transactions", function () {
     assert.ok(results.includes("Sgmyo7nUqPpVQWUfK72p5yIpd85QQbhGaWAF-I8L6yE"));
   });
 
-  it("should support format=2 transaction signing", { timeout }, async function () {
-    const data = arweave.utils.b64UrlToBuffer(unsignedV2TxFixture.data);
-    const expectedSignature = signedV2TxFixture.signature;
-    const expectedDataRoot = signedV2TxFixture.data_root;
+  it(
+    "should support format=2 transaction signing",
+    { timeout },
+    async function () {
+      const data = arweave.utils.b64UrlToBuffer(unsignedV2TxFixture.data);
+      const expectedSignature = signedV2TxFixture.signature;
+      const expectedDataRoot = signedV2TxFixture.data_root;
 
-    const tx = await arweave.createTransaction(
-      {
-        format: 2,
-        last_tx: "",
-        data,
-        reward: arweave.ar.arToWinston("100"),
-      },
-      jwk
-    );
+      const tx = await arweave.createTransaction(
+        {
+          format: 2,
+          last_tx: "",
+          data,
+          reward: arweave.ar.arToWinston("100"),
+        },
+        jwk
+      );
 
-    // Pass an explicit saltLength = 0 to get a deterministic signature
-    // that matches the test fixture
-    await arweave.transactions.sign(tx, jwk, { saltLength: 0 });
+      // Pass an explicit saltLength = 0 to get a deterministic signature
+      // that matches the test fixture
+      await arweave.transactions.sign(tx, jwk, { saltLength: 0 });
 
-    let dataRoot = arweave.utils.bufferTob64Url(
-      tx.get("data_root", { decode: true, string: false })
-    );
-    assert.equal(dataRoot, expectedDataRoot);
-    assert.equal(tx.signature, expectedSignature);
-  });
-
-  it("should still verify existing format=1 transactions", { timeout }, async function () {
-    const tx = arweave.transactions.fromRaw(signedV1TxFixture);
-
-    assert.equal(tx.format, 1);
-
-    const verified = await arweave.transactions.verify(tx);
-
-    assert.equal(typeof verified, "boolean");
-    assert.equal(verified, true);
-  });
-
-  it("should refuse to create a format=1 transaction", { timeout }, async function () {
-    await assert.rejects(
-      arweave.createTransaction({
-        format: 1,
-        last_tx: "",
-        data: "test data",
-        reward: arweave.ar.arToWinston("1"),
-      }),
-      { message: /Only format 2 transactions can be created/ }
-    );
-  });
-
-  it("should refuse to sign a format=1 transaction", { timeout }, async function () {
-    const tx = arweave.transactions.fromRaw(signedV1TxFixture);
-
-    await assert.rejects(
-      arweave.transactions.sign(tx, jwk),
-      { message: /Only format 2 transactions can be signed/ }
-    );
-  });
-
-  it("should refuse to upload a format=1 transaction", { timeout }, async function () {
-    const tx = arweave.transactions.fromRaw(signedV1TxFixture);
-    await tx.prepareChunks(tx.data);
-
-    await assert.rejects(
-      arweave.transactions.getUploader(tx),
-      { message: /Only format 2 transactions can be uploaded/ }
-    );
-  });
-
-  it("should complete an upload of a transaction with no data", { timeout }, async function () {
-    const offline = initInstance({ host: "localhost", port: 1984 });
-    const posts: string[] = [];
-    (offline.api as any).post = async (endpoint: string) => {
-      posts.push(endpoint);
-      return { status: 200, ok: true, data: "OK" };
-    };
-
-    const tx = await offline.createTransaction(
-      {
-        target: "G8LChDFXDERMeF_j37vCIxGRq6xStTW6sOOVOA0Dwjs",
-        quantity: "1",
-        last_tx: "",
-        reward: "0",
-      },
-      jwk
-    );
-    await offline.transactions.sign(tx, jwk);
-
-    const uploader = await offline.transactions.getUploader(tx);
-    assert.equal(uploader.pctComplete, 0);
-
-    await uploader.uploadChunk();
-
-    assert.equal(uploader.isComplete, true);
-    assert.equal(uploader.pctComplete, 100);
-    assert.equal(uploader.uploadedChunks, 0);
-    assert.equal(uploader.totalChunks, 0);
-    assert.deepEqual(posts, ["tx"]);
-  });
-
-  it("should stop at once when a node answers 303 to POST /chunk", { timeout }, async function () {
-    const offline = initInstance({ host: "localhost", port: 1984 });
-    const posts: string[] = [];
-    (offline.api as any).post = async (endpoint: string) => {
-      posts.push(endpoint);
-      return endpoint === "chunk"
-        ? { status: 303, statusText: "See Other", ok: false, data: "" }
-        : { status: 200, ok: true, data: "OK" };
-    };
-
-    const tx = await offline.createTransaction(
-      { data: new Uint8Array(300 * 1024), last_tx: "", reward: "0" },
-      jwk
-    );
-    await offline.transactions.sign(tx, jwk);
-
-    const uploader = await offline.transactions.getUploader(tx);
-    assert.equal(uploader.totalChunks, 2);
-    await uploader.uploadChunk();
-    await assert.rejects(uploader.uploadChunk(), { message: /chunk 0: 303/ });
-    assert.equal(uploader.lastResponseStatus, 303);
-    assert.equal(uploader.uploadedChunks, 0);
-    assert.deepEqual(posts, ["tx", "chunk"]);
-
-    // post() reports the status instead of throwing.
-    const resp = await offline.transactions.post(tx);
-    assert.equal(resp.status, 303);
-  });
-
-  it("should post a transaction given as JSON bytes, Uint8Array or Buffer", { timeout }, async function () {
-    const offline = initInstance({ host: "localhost", port: 1984 });
-    const posted: any[] = [];
-    (offline.api as any).post = async (endpoint: string, body: any) => {
-      posted.push(body);
-      return { status: 200, ok: true, data: "OK" };
-    };
-
-    const tx = await offline.createTransaction(
-      { data: "hello", last_tx: "", reward: "0" },
-      jwk
-    );
-    await offline.transactions.sign(tx, jwk);
-
-    const json = JSON.stringify(tx);
-
-    for (const bytes of [new TextEncoder().encode(json), Buffer.from(json)]) {
-      posted.length = 0;
-      const resp = await offline.transactions.post(bytes);
-
-      assert.equal(resp.status, 200);
-      assert.equal(posted[0].id, tx.id);
-      assert.equal(posted[0].owner, jwk.n);
+      let dataRoot = arweave.utils.bufferTob64Url(
+        tx.get("data_root", { decode: true, string: false })
+      );
+      assert.equal(dataRoot, expectedDataRoot);
+      assert.equal(tx.signature, expectedSignature);
     }
-  });
+  );
 
-  it("should keep refusing once the uploader has given up", { timeout }, async function () {
-    const offline = initInstance({ host: "localhost", port: 1984 });
-    const tx = await offline.createTransaction(
-      { data: new Uint8Array(300 * 1024), last_tx: "", reward: "0" },
-      jwk
-    );
-    await offline.transactions.sign(tx, jwk);
-    const uploader = await offline.transactions.getUploader(tx);
+  it(
+    "should still verify existing format=1 transactions",
+    { timeout },
+    async function () {
+      const tx = arweave.transactions.fromRaw(signedV1TxFixture);
 
-    // State after the 100th failure has thrown and the caller tries again.
-    (uploader as any).totalErrors = 100;
-    uploader.lastResponseError = "timeout";
-    await assert.rejects(uploader.uploadChunk(), {
-      message: /Unable to complete upload/,
-    });
-  });
+      assert.equal(tx.format, 1);
+
+      const verified = await arweave.transactions.verify(tx);
+
+      assert.equal(typeof verified, "boolean");
+      assert.equal(verified, true);
+    }
+  );
+
+  it(
+    "should refuse to create a format=1 transaction",
+    { timeout },
+    async function () {
+      await assert.rejects(
+        arweave.createTransaction({
+          format: 1,
+          last_tx: "",
+          data: "test data",
+          reward: arweave.ar.arToWinston("1"),
+        }),
+        { message: /Only format 2 transactions can be created/ }
+      );
+    }
+  );
+
+  it(
+    "should refuse to sign a format=1 transaction",
+    { timeout },
+    async function () {
+      const tx = arweave.transactions.fromRaw(signedV1TxFixture);
+
+      await assert.rejects(arweave.transactions.sign(tx, jwk), {
+        message: /Only format 2 transactions can be signed/,
+      });
+    }
+  );
+
+  it(
+    "should refuse to upload a format=1 transaction",
+    { timeout },
+    async function () {
+      const tx = arweave.transactions.fromRaw(signedV1TxFixture);
+      await tx.prepareChunks(tx.data);
+
+      await assert.rejects(arweave.transactions.getUploader(tx), {
+        message: /Only format 2 transactions can be uploaded/,
+      });
+    }
+  );
+
+  it(
+    "should complete an upload of a transaction with no data",
+    { timeout },
+    async function () {
+      const offline = initInstance({ host: "localhost", port: 1984 });
+      const posts: string[] = [];
+      (offline.api as any).post = async (endpoint: string) => {
+        posts.push(endpoint);
+        return { status: 200, ok: true, data: "OK" };
+      };
+
+      const tx = await offline.createTransaction(
+        {
+          target: "G8LChDFXDERMeF_j37vCIxGRq6xStTW6sOOVOA0Dwjs",
+          quantity: "1",
+          last_tx: "",
+          reward: "0",
+        },
+        jwk
+      );
+      await offline.transactions.sign(tx, jwk);
+
+      const uploader = await offline.transactions.getUploader(tx);
+      assert.equal(uploader.pctComplete, 0);
+
+      await uploader.uploadChunk();
+
+      assert.equal(uploader.isComplete, true);
+      assert.equal(uploader.pctComplete, 100);
+      assert.equal(uploader.uploadedChunks, 0);
+      assert.equal(uploader.totalChunks, 0);
+      assert.deepEqual(posts, ["tx"]);
+    }
+  );
+
+  it(
+    "should stop at once when a node answers 303 to POST /chunk",
+    { timeout },
+    async function () {
+      const offline = initInstance({ host: "localhost", port: 1984 });
+      const posts: string[] = [];
+      (offline.api as any).post = async (endpoint: string) => {
+        posts.push(endpoint);
+        return endpoint === "chunk"
+          ? { status: 303, statusText: "See Other", ok: false, data: "" }
+          : { status: 200, ok: true, data: "OK" };
+      };
+
+      const tx = await offline.createTransaction(
+        { data: new Uint8Array(300 * 1024), last_tx: "", reward: "0" },
+        jwk
+      );
+      await offline.transactions.sign(tx, jwk);
+
+      const uploader = await offline.transactions.getUploader(tx);
+      assert.equal(uploader.totalChunks, 2);
+      await uploader.uploadChunk();
+      await assert.rejects(uploader.uploadChunk(), { message: /chunk 0: 303/ });
+      assert.equal(uploader.lastResponseStatus, 303);
+      assert.equal(uploader.uploadedChunks, 0);
+      assert.deepEqual(posts, ["tx", "chunk"]);
+
+      // post() reports the status instead of throwing.
+      const resp = await offline.transactions.post(tx);
+      assert.equal(resp.status, 303);
+    }
+  );
+
+  it(
+    "should post a transaction given as JSON bytes, Uint8Array or Buffer",
+    { timeout },
+    async function () {
+      const offline = initInstance({ host: "localhost", port: 1984 });
+      const posted: any[] = [];
+      (offline.api as any).post = async (endpoint: string, body: any) => {
+        posted.push(body);
+        return { status: 200, ok: true, data: "OK" };
+      };
+
+      const tx = await offline.createTransaction(
+        { data: "hello", last_tx: "", reward: "0" },
+        jwk
+      );
+      await offline.transactions.sign(tx, jwk);
+
+      const json = JSON.stringify(tx);
+
+      for (const bytes of [new TextEncoder().encode(json), Buffer.from(json)]) {
+        posted.length = 0;
+        const resp = await offline.transactions.post(bytes);
+
+        assert.equal(resp.status, 200);
+        assert.equal(posted[0].id, tx.id);
+        assert.equal(posted[0].owner, jwk.n);
+      }
+    }
+  );
+
+  it(
+    "should keep refusing once the uploader has given up",
+    { timeout },
+    async function () {
+      const offline = initInstance({ host: "localhost", port: 1984 });
+      const tx = await offline.createTransaction(
+        { data: new Uint8Array(300 * 1024), last_tx: "", reward: "0" },
+        jwk
+      );
+      await offline.transactions.sign(tx, jwk);
+      const uploader = await offline.transactions.getUploader(tx);
+
+      // State after the 100th failure has thrown and the caller tries again.
+      (uploader as any).totalErrors = 100;
+      uploader.lastResponseError = "timeout";
+      await assert.rejects(uploader.uploadChunk(), {
+        message: /Unable to complete upload/,
+      });
+    }
+  );
 });
 
 describe("Transaction denomination", function () {
@@ -458,14 +503,18 @@ describe("Transaction denomination", function () {
   const rsaKey = jwk;
   const { denomination: _, ...undenominated } = fixture.tx;
 
-  it("should verify a node-signed transaction with a denomination", { timeout }, async function () {
-    const tx = arweave.transactions.fromRaw(fixture.tx);
-    assert.equal(await arweave.transactions.verify(tx), true);
-    assert.equal(
-      await arweave.wallets.ownerToAddress(tx.owner),
-      fixture.owner_address
-    );
-  });
+  it(
+    "should verify a node-signed transaction with a denomination",
+    { timeout },
+    async function () {
+      const tx = arweave.transactions.fromRaw(fixture.tx);
+      assert.equal(await arweave.transactions.verify(tx), true);
+      assert.equal(
+        await arweave.wallets.ownerToAddress(tx.owner),
+        fixture.owner_address
+      );
+    }
+  );
 
   it("should keep the denomination in the JSON", { timeout }, function () {
     const json = arweave.transactions.fromRaw(fixture.tx).toJSON();
@@ -473,46 +522,54 @@ describe("Transaction denomination", function () {
   });
 
   // The node rejects an explicit "0" denomination in the JSON.
-  it(`should treat denomination "0" as omitted`, { timeout }, async function () {
-    const omitted = arweave.transactions.fromRaw(undenominated);
-    const explicit = arweave.transactions.fromRaw({
-      ...undenominated,
-      denomination: "0",
-    });
-    assert.deepEqual(
-      await explicit.getSignatureData(),
-      await omitted.getSignatureData()
-    );
-    assert.ok(!("denomination" in explicit.toJSON()));
-    assert.ok(!("denomination" in omitted.toJSON()));
-  });
+  it(
+    `should treat denomination "0" as omitted`,
+    { timeout },
+    async function () {
+      const omitted = arweave.transactions.fromRaw(undenominated);
+      const explicit = arweave.transactions.fromRaw({
+        ...undenominated,
+        denomination: "0",
+      });
+      assert.deepEqual(
+        await explicit.getSignatureData(),
+        await omitted.getSignatureData()
+      );
+      assert.ok(!("denomination" in explicit.toJSON()));
+      assert.ok(!("denomination" in omitted.toJSON()));
+    }
+  );
 
   for (const denomination of ["1", "2"]) {
-    it(`should round-trip a signed transaction with denomination ${denomination}`, { timeout }, async function () {
-      const tx = await arweave.createTransaction(
-        {
-          target: fixture.tx.target,
-          quantity: fixture.tx.quantity,
-          last_tx: fixture.tx.last_tx,
-          reward: fixture.tx.reward,
-          denomination,
-        },
-        rsaKey
-      );
-      await arweave.transactions.sign(tx, rsaKey);
+    it(
+      `should round-trip a signed transaction with denomination ${denomination}`,
+      { timeout },
+      async function () {
+        const tx = await arweave.createTransaction(
+          {
+            target: fixture.tx.target,
+            quantity: fixture.tx.quantity,
+            last_tx: fixture.tx.last_tx,
+            reward: fixture.tx.reward,
+            denomination,
+          },
+          rsaKey
+        );
+        await arweave.transactions.sign(tx, rsaKey);
 
-      const json = JSON.parse(JSON.stringify(tx));
-      assert.equal(json.denomination, denomination);
+        const json = JSON.parse(JSON.stringify(tx));
+        assert.equal(json.denomination, denomination);
 
-      const parsed = arweave.transactions.fromRaw(json);
-      assert.equal(await arweave.transactions.verify(parsed), true);
-      assert.equal(parsed.owner, rsaKey.n);
+        const parsed = arweave.transactions.fromRaw(json);
+        assert.equal(await arweave.transactions.verify(parsed), true);
+        assert.equal(parsed.owner, rsaKey.n);
 
-      const altered = arweave.transactions.fromRaw({
-        ...json,
-        denomination: "3",
-      });
-      assert.equal(await arweave.transactions.verify(altered), false);
-    });
+        const altered = arweave.transactions.fromRaw({
+          ...json,
+          denomination: "3",
+        });
+        assert.equal(await arweave.transactions.verify(altered), false);
+      }
+    );
   }
 });
