@@ -2,6 +2,7 @@ import { JWKInterface, JWKPublicInterface } from "../wallet";
 import CryptoInterface, { SignatureOptions } from "./crypto-interface";
 import * as ArweaveUtils from "../utils";
 
+export { WebCryptoDriver };
 export default class WebCryptoDriver implements CryptoInterface {
   public readonly keyLength = 4096;
   public readonly publicExponent = 0x10001;

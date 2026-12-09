@@ -4,6 +4,7 @@ import { JWKInterface } from "./lib/wallet";
 import * as ArweaveUtils from "./lib/utils";
 import "./lib/external-wallet";
 
+export { Wallets };
 export default class Wallets {
   private api: Api;
 

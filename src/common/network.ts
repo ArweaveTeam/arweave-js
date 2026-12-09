@@ -14,6 +14,7 @@ export interface NetworkInfoInterface {
 
 export interface PeerList extends Array<string> {}
 
+export { Network };
 export default class Network {
   private api: Api;
 

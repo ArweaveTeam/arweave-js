@@ -7,6 +7,7 @@ export const enum ArweaveErrorType {
   BLOCK_NOT_FOUND = "BLOCK_NOT_FOUND",
 }
 
+export { ArweaveError };
 export default class ArweaveError extends Error {
   public readonly type: ArweaveErrorType;
   public readonly response?: ResponseWithData;

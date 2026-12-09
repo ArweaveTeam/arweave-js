@@ -57,11 +57,11 @@ Single bundle file (web only - use the NPM method if using Node).
 <!-- Latest, minified-->
 <script src="https://unpkg.com/arweave/bundles/web.bundle.min.js"></script>
 
-<!-- Specific version -->
-<script src="https://unpkg.com/arweave@1.2.0/bundles/web.bundle.js"></script>
+<!-- Latest 3.x -->
+<script src="https://unpkg.com/arweave@3/bundles/web.bundle.js"></script>
 
-<!-- Specific version, minified -->
-<script src="https://unpkg.com/arweave@1.2.0/bundles/web.bundle.min.js"></script>
+<!-- Latest 3.x, minified -->
+<script src="https://unpkg.com/arweave@3/bundles/web.bundle.min.js"></script>
 ```
 
 ### ES Modules
@@ -73,8 +73,8 @@ It has a single external dependency, `bignumber.js`, which is left as a bare spe
 <script type="importmap">
 {
   "imports": {
-    "arweave": "https://unpkg.com/arweave@2.0.0/web/index.js",
-    "bignumber.js": "https://unpkg.com/bignumber.js@9.1.2/bignumber.mjs"
+    "arweave": "https://unpkg.com/arweave@3/web/index.js",
+    "bignumber.js": "https://unpkg.com/bignumber.js@11/dist/bignumber.mjs"
   }
 }
 </script>
@@ -84,7 +84,7 @@ import Arweave from 'arweave';
 </script>
 ```
 
-Nothing here requires a CDN. Both files can be served from your own origin — copy `web/` and `node_modules/bignumber.js/bignumber.mjs` out of the package and point the import map at your own paths:
+Nothing here requires a CDN. Both files can be served from your own origin — copy `web/` and `node_modules/bignumber.js/dist/bignumber.mjs` out of the package and point the import map at your own paths:
 
 ```html
 <script type="importmap">
@@ -160,8 +160,8 @@ const arweave = Arweave.init({
 <head>
     <meta charset="UTF-8">
     <title>Hello world</title>
-    <!-- n.b. update the arweave version number. replace @2.0.0 with a more recent version use or @latest, if you're risky :) -->
-    <script src="https://unpkg.com/arweave@2.0.0/bundles/web.bundle.js"></script>
+    <!-- @3 loads the latest 3.x. In production, pin an exact version such as @3.1.0 -->
+    <script src="https://unpkg.com/arweave@3/bundles/web.bundle.js"></script>
     <script>
     const arweave = Arweave.init({});
     arweave.network.getInfo().then(console.log);
@@ -183,8 +183,8 @@ const arweave = Arweave.init({
     <script type="importmap">
     {
       "imports": {
-        "arweave": "https://unpkg.com/arweave@2.0.0/web/index.js",
-        "bignumber.js": "https://unpkg.com/bignumber.js@9.1.2/bignumber.mjs"
+        "arweave": "https://unpkg.com/arweave@3/web/index.js",
+        "bignumber.js": "https://unpkg.com/bignumber.js@11/dist/bignumber.mjs"
       }
     }
     </script>

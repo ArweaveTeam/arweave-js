@@ -40,9 +40,12 @@ export interface ExternalWallet {
   ): Promise<ExternalWalletSignedTransaction>;
 }
 
+// Inherited, so a wallet package's own Window.arweaveWallet (e.g. arconnect) takes precedence
+interface ArweaveWalletHolder {
+  arweaveWallet: ExternalWallet;
+}
+
 declare global {
-  interface Window {
-    arweaveWallet: ExternalWallet;
-  }
+  interface Window extends ArweaveWalletHolder {}
   var arweaveWallet: ExternalWallet;
 }

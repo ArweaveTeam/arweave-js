@@ -87,6 +87,7 @@ export interface TransactionInterface {
   denomination?: string;
 }
 
+export { Transaction };
 export default class Transaction
   extends BaseObject
   implements TransactionInterface

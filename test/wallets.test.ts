@@ -1,7 +1,9 @@
-import * as chai from "chai";
-import { arweaveInstance, initInstance } from "./_arweave";
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { arweaveInstance, initInstance } from "./_instance.ts";
+import jwk from "./fixtures/arweave-keyfile-fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw.json" with { type: "json" };
+import fixture from "./fixtures/node_driver_crypto.json" with { type: "json" };
 
-const expect = chai.expect;
 
 const arweave = arweaveInstance();
 
@@ -11,28 +13,26 @@ const liveAddress = "9_666Wkk2GzL0LGd3xhb0jY7HqNy71BaV4sULQlJsBQ";
 const liveTxid = "CE-1SFiXqWUEu0aSTebE6LC0-5JBAc3IAehYGwdF5iI";
 
 describe("Wallets and keys", function () {
-  this.timeout(20000);
-  it("should generate valid JWKs", async function () {
+  const timeout = 20000;
+  it("should generate valid JWKs", { timeout }, async function () {
     const walletA = await arweave.wallets.generate();
     const walletB = await arweave.wallets.generate();
 
-    expect(walletA).to.be.an("object", "New wallet is not an object");
-
-    expect(walletA).to.have.all.keys(
-      "kty",
-      "n",
-      "e",
-      "d",
-      "p",
-      "q",
-      "dp",
-      "dq",
-      "qi"
+    assert.ok(
+      typeof walletA === "object" &&
+        walletA !== null &&
+        !Array.isArray(walletA),
+      "New wallet is not an object"
     );
 
-    expect(walletA.kty).to.equal("RSA");
+    assert.deepEqual(
+      Object.keys(walletA).sort(),
+      ["kty", "n", "e", "d", "p", "q", "dp", "dq", "qi"].sort()
+    );
 
-    expect(walletA.e).to.equal("AQAB");
+    assert.equal(walletA.kty, "RSA");
+
+    assert.equal(walletA.e, "AQAB");
 
     /** extra tests that private matches public */
     const sigA = await arweave.crypto.sign(
@@ -44,7 +44,7 @@ describe("Wallets and keys", function () {
       new Uint8Array([1, 2, 3, 4]),
       sigA
     );
-    expect(verifyA).true;
+    assert.equal(verifyA, true);
     const sigB = await arweave.crypto.sign(
       walletB,
       new Uint8Array([1, 2, 3, 4])
@@ -54,21 +54,21 @@ describe("Wallets and keys", function () {
       new Uint8Array([1, 2, 3, 4]),
       sigB
     );
-    expect(verifyB).true;
+    assert.equal(verifyB, true);
 
     const addressA = await arweave.wallets.jwkToAddress(walletA);
     const addressB = await arweave.wallets.jwkToAddress(walletB);
 
-    expect(addressA).to.be.a("string");
-    expect(addressA).to.match(digestRegex);
-    expect(addressB).to.match(digestRegex);
-    expect(addressA).to.not.equal(addressB);
+    assert.equal(typeof addressA, "string");
+    assert.match(addressA, digestRegex);
+    assert.match(addressB, digestRegex);
+    assert.notEqual(addressA, addressB);
 
-    expect(arweave.utils.b64UrlToBuffer(walletA.n).byteLength).eq(4096 / 8);
-    expect(arweave.utils.b64UrlToBuffer(walletB.n).byteLength).eq(4096 / 8);
+    assert.equal(arweave.utils.b64UrlToBuffer(walletA.n).byteLength, 4096 / 8);
+    assert.equal(arweave.utils.b64UrlToBuffer(walletB.n).byteLength, 4096 / 8);
   });
 
-  it("should get wallet info", async function () {
+  it("should get wallet info", { timeout }, async function () {
     const wallet = await arweave.wallets.generate();
 
     const address = await arweave.wallets.jwkToAddress(wallet);
@@ -77,79 +77,71 @@ describe("Wallets and keys", function () {
 
     const lastTx = await arweave.wallets.getLastTransactionID(address);
 
-    expect(balance).to.be.a("string");
+    assert.equal(typeof balance, "string");
 
-    expect(balance).to.equal("0");
+    assert.equal(balance, "0");
 
-    expect(lastTx).to.be.a("string");
+    assert.equal(typeof lastTx, "string");
 
-    expect(lastTx).to.equal("");
+    assert.equal(lastTx, "");
 
     const balanceB = await arweave.wallets.getBalance(liveAddress);
 
     const lastTxB = await arweave.wallets.getLastTransactionID(liveAddress);
 
-    expect(balanceB).to.be.a("string");
+    assert.equal(typeof balanceB, "string");
 
-    expect(balanceB).to.equal(liveAddressBalance);
+    assert.equal(balanceB, liveAddressBalance);
 
-    expect(lastTxB).to.be.a("string");
+    assert.equal(typeof lastTxB, "string");
 
-    expect(lastTxB).to.equal(liveTxid);
+    assert.equal(lastTxB, liveTxid);
   });
 
-  it("Should resolve JWK to address", async function () {
-    const jwk = require("./fixtures/arweave-keyfile-fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw.json");
-
+  it("Should resolve JWK to address", { timeout }, async function () {
     const address = await arweave.wallets.jwkToAddress(jwk);
 
-    expect(address)
-      .to.be.a("string")
-      .and.equal("fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw");
+    assert.equal(typeof address, "string");
+    assert.equal(address, "fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw");
   });
 
-  it("Should resolve public key to address", async function () {
-    const jwk = require("./fixtures/arweave-keyfile-fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw.json");
-
+  it("Should resolve public key to address", { timeout }, async function () {
     const address = await arweave.wallets.ownerToAddress(jwk.n);
 
-    expect(address)
-      .to.be.a("string")
-      .and.equal("fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw");
+    assert.equal(typeof address, "string");
+    assert.equal(address, "fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw");
   });
 });
 
 describe("Signature verification", function () {
-  this.timeout(20000);
-  const jwk = require("./fixtures/arweave-keyfile-fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw.json");
-  const fixture = require("./fixtures/node_driver_crypto.json");
+  const timeout = 20000;
   const data = arweave.utils.stringToBuffer(fixture.signedData);
 
-  it("should verify a signature made by the node:crypto driver", async function () {
+  it("should verify a signature made by the node:crypto driver", { timeout }, async function () {
     const signature = arweave.utils.b64UrlToBuffer(fixture.signatureMaxSalt);
 
-    expect(await arweave.crypto.verify(jwk.n, data, signature)).to.be.true;
+    assert.equal(await arweave.crypto.verify(jwk.n, data, signature), true);
   });
 
   // Before salt length recovery, only 0, 32 and the maximum (478) verified
   for (const saltLength of [0, 20, 32, 64, 478]) {
-    it(`should verify a signature with salt length ${saltLength}`, async function () {
+    it(`should verify a signature with salt length ${saltLength}`, { timeout }, async function () {
       const signature = await arweave.crypto.sign(jwk, data, { saltLength });
 
-      expect(await arweave.crypto.verify(jwk.n, data, signature)).to.be.true;
+      assert.equal(await arweave.crypto.verify(jwk.n, data, signature), true);
     });
   }
 
-  it("should reject a tampered signature or tampered data", async function () {
+  it("should reject a tampered signature or tampered data", { timeout }, async function () {
     const signature = await arweave.crypto.sign(jwk, data, { saltLength: 20 });
 
     const badSignature = Uint8Array.from(signature);
     badSignature[10] ^= 1;
-    expect(await arweave.crypto.verify(jwk.n, data, badSignature)).to.be.false;
+    assert.equal(await arweave.crypto.verify(jwk.n, data, badSignature), false);
 
     const badData = Uint8Array.from(data);
     badData[0] ^= 1;
-    expect(await arweave.crypto.verify(jwk.n, badData, signature)).to.be.false;
+    assert.equal(await arweave.crypto.verify(jwk.n, badData, signature), false);
   });
 });
 
@@ -169,8 +161,8 @@ describe("HTTP errors", function () {
       () => offline.network.getPeers(),
     ]) {
       const err = await call().catch((e) => e);
-      expect(err).to.be.instanceOf(Error);
-      expect(err.message).to.include("Status: 400");
+      assert.ok(err instanceof Error);
+      assert.ok(err.message.includes("Status: 400"));
     }
   });
 });

@@ -2,8 +2,7 @@
   "extends": "./tsconfig.node.json",
   "compilerOptions": {
     "noEmit": true,
-    "rootDir": ".",
-    "types": ["node", "mocha"]
+    "rootDir": "."
   },
-  "include": ["src/common", "src/node", "test/*.ts", "test/common", "build.ts"]
+  "include": [ "src/common", "src/node", "build.mts", "test-package.mts" ]
 }

@@ -24,6 +24,7 @@ export interface BlockData {
   hash_list_merkle: string;
 }
 
+export { Blocks };
 export default class Blocks {
   private static readonly HASH_ENDPOINT = "block/hash/";
   private static readonly HEIGHT_ENDPOINT = "block/height/";
