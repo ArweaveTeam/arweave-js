@@ -1,6 +1,6 @@
 {
   "name": "arweave",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Arweave JS client library",
   "main": "./node/index.js",
   "react-native": "./node/index.js",
