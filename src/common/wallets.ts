@@ -1,6 +1,12 @@
 import Api from "./lib/api";
 import CryptoInterface from "./lib/crypto/crypto-interface";
-import { JWKInterface } from "./lib/wallet";
+import {
+  JWKInterface,
+  Secp256k1JWKInterface,
+  WalletJWKInterface,
+} from "./lib/wallet";
+import { keyTypeOf } from "./lib/crypto/key-types";
+import { secp256k1 } from "./lib/crypto/key-types/secp256k1";
 import * as ArweaveUtils from "./lib/utils";
 import "./lib/external-wallet";
 
@@ -51,12 +57,31 @@ export default class Wallets {
     });
   }
 
-  public generate() {
-    return this.crypto.generateJWK();
+  /**
+   * Generate a new wallet key: RSA by default, or `{ type: "secp256k1" }` for ECDSA.
+   */
+  public generate(options?: { type?: "rsa" }): Promise<JWKInterface>;
+  public generate(options: {
+    type: "secp256k1";
+  }): Promise<Secp256k1JWKInterface>;
+  public generate(options?: {
+    type?: "rsa" | "secp256k1";
+  }): Promise<WalletJWKInterface>;
+  public generate({
+    type = "rsa",
+  }: { type?: "rsa" | "secp256k1" } = {}): Promise<WalletJWKInterface> {
+    switch (type) {
+      case "rsa":
+        return this.crypto.generateJWK();
+      case "secp256k1":
+        return secp256k1.generate();
+      default:
+        throw new Error(`Unknown key type: ${type}`);
+    }
   }
 
   public async jwkToAddress(
-    jwk?: JWKInterface | "use_wallet"
+    jwk?: WalletJWKInterface | "use_wallet"
   ): Promise<string> {
     if (!jwk || jwk === "use_wallet") {
       return this.getAddress();
@@ -65,7 +90,9 @@ export default class Wallets {
     }
   }
 
-  public async getAddress(jwk?: JWKInterface | "use_wallet"): Promise<string> {
+  public async getAddress(
+    jwk?: WalletJWKInterface | "use_wallet"
+  ): Promise<string> {
     if (!jwk || jwk === "use_wallet") {
       try {
         await arweaveWallet.connect(["ACCESS_ADDRESS"]);
@@ -75,11 +102,16 @@ export default class Wallets {
 
       return arweaveWallet.getActiveAddress();
     } else {
-      return this.ownerToAddress(jwk.n);
+      return this.ownerToAddress(keyTypeOf(jwk, this.crypto).publicKey(jwk));
     }
   }
 
   public async ownerToAddress(owner: string): Promise<string> {
+    if (owner === "") {
+      throw new Error(
+        `Empty owner: secp256k1 transactions leave it empty. Use transactions.getOwner(tx) to recover it.`
+      );
+    }
     return ArweaveUtils.bufferTob64Url(
       await this.crypto.hash(ArweaveUtils.b64UrlToBuffer(owner))
     );

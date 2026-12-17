@@ -6,7 +6,8 @@ import Network from "./network";
 import Transactions from "./transactions";
 import Wallets from "./wallets";
 import Transaction, { TransactionInterface, Tag } from "./lib/transaction";
-import { JWKInterface } from "./lib/wallet";
+import { JWKInterface, WalletJWKInterface } from "./lib/wallet";
+import { keyTypeOf } from "./lib/crypto/key-types";
 import * as ArweaveUtils from "./lib/utils";
 import Silo from "./silo";
 import Chunks from "./chunks";
@@ -92,7 +93,7 @@ export default class Arweave {
 
   public async createTransaction(
     attributes: Partial<CreateTransactionInterface>,
-    jwk?: JWKInterface | "use_wallet"
+    jwk?: WalletJWKInterface | "use_wallet"
   ): Promise<Transaction> {
     const transaction: Partial<CreateTransactionInterface> = {};
 
@@ -112,7 +113,7 @@ export default class Arweave {
 
     if (attributes.owner == undefined) {
       if (jwk && jwk !== "use_wallet") {
-        transaction.owner = jwk.n;
+        transaction.owner = keyTypeOf(jwk, Arweave.crypto).owner(jwk);
       }
     }
 

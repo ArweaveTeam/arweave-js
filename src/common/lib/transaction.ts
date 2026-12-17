@@ -262,7 +262,9 @@ export default class Transaction
 
         const hashList = [
           ArweaveUtils.stringToBuffer(this.format.toString()),
-          this.get("owner", { decode: true, string: false }),
+          ...(this.owner === "" // secp256k1 txs have no owner
+            ? []
+            : [this.get("owner", { decode: true, string: false })]),
           this.get("target", { decode: true, string: false }),
           ArweaveUtils.stringToBuffer(this.quantity),
           ArweaveUtils.stringToBuffer(this.reward),
