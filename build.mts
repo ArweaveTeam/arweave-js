@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, rmSync } from "node:fs";
+import { cpSync, readFileSync, rmSync } from "node:fs";
 import { buildSync, type BuildOptions } from "esbuild";
 
 const step = (msg: string) => console.log(`> ${msg}`);
@@ -25,6 +25,31 @@ for (const platform of ["node", "web"]) {
 step("tsc-alias web");
 run("node_modules/tsc-alias/dist/bin/index.js", "-p", "tsconfig.web.json", "-f", "--dir", "web");
 rm("dist");
+
+// noble ships inside the package: no runtime dependency, import map entry or import()
+const noble = "lib/crypto/key-types/noble";
+const version = (pkg: string) =>
+  JSON.parse(readFileSync(`node_modules/${pkg}/package.json`, "utf8")).version;
+const nobleBanner = `/*! @noble/curves ${version("@noble/curves")}, @noble/hashes ${version("@noble/hashes")}\n${readFileSync("node_modules/@noble/curves/LICENSE", "utf8").trim()}\n*/`;
+for (const [dir, format, platform] of [
+  ["node", "cjs", "node"],
+  ["web", "esm", "browser"],
+] as const) {
+  step(`bundle @noble/curves -> ${dir}/${noble}.js`);
+  buildSync({
+    entryPoints: [`src/common/${noble}.ts`],
+    bundle: true,
+    minify: true,
+    format,
+    platform,
+    target: "es2022",
+    legalComments: "none",
+    banner: { js: nobleBanner },
+    outfile: `${dir}/${noble}.js`,
+    allowOverwrite: true,
+  });
+  rm(`${dir}/${noble}.d.ts`);
+}
 
 step("bundle web");
 const bundle: BuildOptions = {

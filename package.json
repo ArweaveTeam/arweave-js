@@ -48,6 +48,7 @@
   },
   "homepage": "https://github.com/ArweaveTeam/arweave-js#readme",
   "devDependencies": {
+    "@noble/curves": "2.4.0",
     "@puppeteer/browsers": "^3.3.1",
     "@types/node": "^26.6.10",
     "esbuild": "^0.28.2",

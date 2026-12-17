@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import Arweave from "arweave";
 
@@ -95,5 +97,41 @@ describe("Web distribution", function () {
 
     assertDist(dist);
     assert.equal(typeof dist.init(webConfig), "object");
+  });
+});
+
+describe("Bundled @noble/curves", function () {
+  const packageDir = dirname(require.resolve("arweave/package.json"));
+  const noble = "lib/crypto/key-types/noble.js";
+
+  it("should not be a dependency of the package", function () {
+    const { dependencies } = require("arweave/package.json");
+
+    assert.deepEqual(
+      Object.keys(dependencies).filter((name) => name.startsWith("@noble/")),
+      []
+    );
+  });
+
+  it("should leave no @noble import in node/, web/ or bundles/", function () {
+    for (const dir of ["node", "web", "bundles"]) {
+      const files = readdirSync(join(packageDir, dir), { recursive: true })
+        .map(String)
+        .filter((file) => file.endsWith(".js") || file.endsWith(".d.ts"));
+      assert.ok(files.length > 0, `${dir}/ has no files`);
+
+      for (const file of files) {
+        const text = readFileSync(join(packageDir, dir, file), "utf8");
+        assert.doesNotMatch(text, /["'`]@noble\//, `${dir}/${file}`);
+      }
+    }
+  });
+
+  it("should load from node/ as CommonJS and from web/ as ESM", async function () {
+    const node = require(`arweave/node/${noble}`);
+    const web: any = await import(`arweave/web/${noble}`);
+
+    assert.equal(typeof node.secp256k1.sign, "function");
+    assert.equal(typeof web.secp256k1.sign, "function");
   });
 });
