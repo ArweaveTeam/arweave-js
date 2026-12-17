@@ -18,7 +18,7 @@ import puppeteer from "puppeteer-core";
 
 // PermawebOS wallet extension, Chrome build: provides window.arweaveWallet
 const walletExtension = fileURLToPath(
-  new URL("../fixtures/permawebos-chrome-0.2.25.zip", import.meta.url)
+  new URL("../fixtures/permawebos-chrome-0.3.0.zip", import.meta.url)
 );
 
 // unzip, or Windows' own tar.exe, which reads zip
