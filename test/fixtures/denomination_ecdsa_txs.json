@@ -1,0 +1,135 @@
+[
+  {
+    "name": "ecdsa transfer, no denomination",
+    "denomination": 0,
+    "owner": "Apfyq9pTcbQHpFh5UNZ3zGh8Ckbj_xs3ff-ERR5hXo4A",
+    "owner_address": "cNoaOe5hHn_UVLlSyfgIsOZkQt_fX6xZ8L5BcYq8dB8",
+    "tx": {
+      "format": 2,
+      "id": "VkW__PN9dinV1y39-vGf6YQyuFNZ8dYQ7TGTDB6sSrc",
+      "last_tx": "FiFUNJPmqU439Quh0JEFyze8ZIiicHx-Cj6Aq3AXuxe8Y4GCP08O0l3h9b1jWi61",
+      "owner": "",
+      "tags": [
+        {
+          "name": "QXBwLU5hbWU",
+          "value": "YXJ3ZWF2ZS1qcy10ZXN0"
+        }
+      ],
+      "target": "G8LChDFXDERMeF_j37vCIxGRq6xStTW6sOOVOA0Dwjs",
+      "quantity": "1000000000000",
+      "data": "",
+      "data_size": "0",
+      "data_tree": [],
+      "data_root": "",
+      "reward": "2000000",
+      "signature": "fEmFuVdiV5aNQH52WH4owdUT3oy8On_TVjsKYiKpT9QyTJxZOshl-HyQ6nYWSnArojgFNqGgu13Y_WaUD6kwSwE"
+    }
+  },
+  {
+    "name": "ecdsa transfer, denomination 1",
+    "denomination": 1,
+    "owner": "Apfyq9pTcbQHpFh5UNZ3zGh8Ckbj_xs3ff-ERR5hXo4A",
+    "owner_address": "cNoaOe5hHn_UVLlSyfgIsOZkQt_fX6xZ8L5BcYq8dB8",
+    "tx": {
+      "format": 2,
+      "id": "jyF5uGy_uX15_XIMX-lSJ3ddEgdBb9tVBLpEs9ZrvOA",
+      "last_tx": "FiFUNJPmqU439Quh0JEFyze8ZIiicHx-Cj6Aq3AXuxe8Y4GCP08O0l3h9b1jWi61",
+      "owner": "",
+      "tags": [
+        {
+          "name": "QXBwLU5hbWU",
+          "value": "YXJ3ZWF2ZS1qcy10ZXN0"
+        }
+      ],
+      "target": "G8LChDFXDERMeF_j37vCIxGRq6xStTW6sOOVOA0Dwjs",
+      "quantity": "1000000000000",
+      "data": "",
+      "data_size": "0",
+      "data_tree": [],
+      "data_root": "",
+      "reward": "2000000",
+      "signature": "SPCrOuQZo4ewnEzI0l9SiJqHw_aEMKcx-jsnhrei8KpWm47_EjBVg6YNt-eIhR6n_20zHM1inQo_E16HVIu8qAE",
+      "denomination": "1"
+    }
+  },
+  {
+    "name": "ecdsa transfer, denomination 2",
+    "denomination": 2,
+    "owner": "Apfyq9pTcbQHpFh5UNZ3zGh8Ckbj_xs3ff-ERR5hXo4A",
+    "owner_address": "cNoaOe5hHn_UVLlSyfgIsOZkQt_fX6xZ8L5BcYq8dB8",
+    "tx": {
+      "format": 2,
+      "id": "HmmStUZqvoNHgPaM_cOxNB0Y-Nq9ioIbla5hIVDjy30",
+      "last_tx": "FiFUNJPmqU439Quh0JEFyze8ZIiicHx-Cj6Aq3AXuxe8Y4GCP08O0l3h9b1jWi61",
+      "owner": "",
+      "tags": [
+        {
+          "name": "QXBwLU5hbWU",
+          "value": "YXJ3ZWF2ZS1qcy10ZXN0"
+        }
+      ],
+      "target": "G8LChDFXDERMeF_j37vCIxGRq6xStTW6sOOVOA0Dwjs",
+      "quantity": "1000000000000",
+      "data": "",
+      "data_size": "0",
+      "data_tree": [],
+      "data_root": "",
+      "reward": "2000000",
+      "signature": "b7JxE_K01q7P362B4Ggc3zf5Hi9gy6s93DwCnd9DySkNgx6ageE9Mp27jSlD_BCtT6yyw7dnUj0CcDLP-V9CPgA",
+      "denomination": "2"
+    }
+  },
+  {
+    "name": "ecdsa data, no denomination",
+    "denomination": 0,
+    "owner": "Apfyq9pTcbQHpFh5UNZ3zGh8Ckbj_xs3ff-ERR5hXo4A",
+    "owner_address": "cNoaOe5hHn_UVLlSyfgIsOZkQt_fX6xZ8L5BcYq8dB8",
+    "tx": {
+      "format": 2,
+      "id": "ImvEfBOVkGDSxTSARujNDPrCWMz-YegrLXWoRbKyPU0",
+      "last_tx": "FiFUNJPmqU439Quh0JEFyze8ZIiicHx-Cj6Aq3AXuxe8Y4GCP08O0l3h9b1jWi61",
+      "owner": "",
+      "tags": [
+        {
+          "name": "Q29udGVudC1UeXBl",
+          "value": "dGV4dC9wbGFpbg"
+        }
+      ],
+      "target": "",
+      "quantity": "0",
+      "data": "",
+      "data_size": "31",
+      "data_tree": [],
+      "data_root": "3b_zo8s4tMNVk4mN2bYT04n72cwhgrgaIXUfkab3MfE",
+      "reward": "2000000",
+      "signature": "LjKolBpsmAmva8ZqdodYvHOxw5ilnWJtGsXjPJbqRH46oFy5ACxYKkL5U4XLQ9qP9Iw4S3XU6aBuuEccvz7njQE"
+    }
+  },
+  {
+    "name": "ecdsa data, denomination 1",
+    "denomination": 1,
+    "owner": "Apfyq9pTcbQHpFh5UNZ3zGh8Ckbj_xs3ff-ERR5hXo4A",
+    "owner_address": "cNoaOe5hHn_UVLlSyfgIsOZkQt_fX6xZ8L5BcYq8dB8",
+    "tx": {
+      "format": 2,
+      "id": "JQWyl-XF4F7hI96ubPwRpFTddyAT3J1peQFMKDbmrb4",
+      "last_tx": "FiFUNJPmqU439Quh0JEFyze8ZIiicHx-Cj6Aq3AXuxe8Y4GCP08O0l3h9b1jWi61",
+      "owner": "",
+      "tags": [
+        {
+          "name": "Q29udGVudC1UeXBl",
+          "value": "dGV4dC9wbGFpbg"
+        }
+      ],
+      "target": "",
+      "quantity": "0",
+      "data": "",
+      "data_size": "31",
+      "data_tree": [],
+      "data_root": "3b_zo8s4tMNVk4mN2bYT04n72cwhgrgaIXUfkab3MfE",
+      "reward": "2000000",
+      "signature": "tTsKgoPot4Xhh7ZGnanMVTv1YDTPR6uzan4LjM1IogU2SfagAPSXVJabKHaf8lCKXDYKKhgPRANOKqgVLiTkrwA",
+      "denomination": "1"
+    }
+  }
+]
