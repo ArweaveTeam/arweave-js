@@ -86,6 +86,7 @@ const types: Record<string, string> = {
 /**
  * Serves the packed package from the harness's consumer project and opens
  * test/web/index.html in headless Chrome, with the wallet extension installed.
+ * test/web/sw.js is served at /sw.js.
  * `open(path)` opens another page. ARWEAVE_HEADED shows the browser, slowed down.
  */
 export async function openPage() {
@@ -93,6 +94,7 @@ export async function openPage() {
   if (!pkgDir) throw new Error("ARWEAVE_PACKAGE_DIR is not set: run npm test");
   const modules = resolve(pkgDir, "node_modules");
   const index = new URL("./index.html", import.meta.url);
+  const serviceWorker = new URL("./sw.js", import.meta.url);
 
   const server = createServer(async (req, res) => {
     const path = decodeURIComponent(new URL(req.url!, "http://x").pathname);
@@ -102,6 +104,7 @@ export async function openPage() {
     }
     let file: string | URL | undefined;
     if (path === "/") file = index;
+    else if (path === "/sw.js") file = serviceWorker;
     else if (path.startsWith("/node_modules/")) {
       const local = resolve(modules, path.slice("/node_modules/".length));
       if (local.startsWith(modules + sep)) file = local;

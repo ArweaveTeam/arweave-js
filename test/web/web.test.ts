@@ -3,6 +3,7 @@ import { after, describe, it } from "node:test";
 import type { Arweave as ArweaveClass } from "arweave/web/index.js";
 import vectors from "../fixtures/base64-vectors.json" with { type: "json" };
 import signedV1TxFixture from "../fixtures/signed_v1_tx.json" with { type: "json" };
+import signedEcdsaTxFixture from "../fixtures/signed_ecdsa_tx.json" with { type: "json" };
 import { openPage } from "./_browser.ts";
 import { approveConnect, setUpWallet, WALLET_ADDRESS } from "./_wallet.ts";
 
@@ -179,26 +180,67 @@ describe("Initialization", function () {
     ]);
   });
 
-  it("should initialize from the minified web bundle", async function () {
+  it("should set the Arweave global to its default export", async function () {
+    // typed as the node build; the page's import map resolves it to web/
+    const same = await page.evaluate(async () => {
+      const { default: dist }: { default: unknown } = await import("arweave");
+      return dist === Arweave;
+    });
+
+    assert.equal(same, true);
+  });
+
+  /** Loads a bundle into a blank page and describes the Arweave global it sets. */
+  async function loadBundle(file: string) {
     const bundlePage = await open("/blank");
     try {
       await bundlePage.addScriptTag({
-        url: "/node_modules/arweave/bundles/web.bundle.min.js",
+        url: `/node_modules/arweave/bundles/${file}`,
       });
-      const types = await bundlePage.evaluate(() => ({
-        dist: typeof Arweave,
-        init: typeof Arweave.init,
-        instance: typeof Arweave.init({ host: "arweave.net", port: 443 }),
-      }));
-
-      assert.deepEqual(types, {
-        dist: "function",
-        init: "function",
-        instance: "object",
+      return await bundlePage.evaluate(() => {
+        const instance = Arweave.init({ host: "arweave.net", port: 443 });
+        return {
+          types: {
+            dist: typeof Arweave,
+            init: typeof Arweave.init,
+            instance: typeof instance,
+          },
+          components: [
+            instance.api,
+            instance.transactions,
+            instance.wallets,
+            instance.network,
+            instance.silo,
+            Arweave.crypto,
+          ].map((component) => component.constructor.name),
+        };
       });
     } finally {
       await bundlePage.close();
     }
+  }
+
+  const bundleTypes = { dist: "function", init: "function", instance: "object" };
+
+  it("should initialize from the web bundle", async function () {
+    const { types, components } = await loadBundle("web.bundle.js");
+
+    assert.deepEqual(types, bundleTypes);
+    assert.deepEqual(components, [
+      "Api",
+      "Transactions",
+      "Wallets",
+      "Network",
+      "Silo",
+      "WebCryptoDriver",
+    ]);
+  });
+
+  // minifying renames classes, so only the shape is checked
+  it("should initialize from the minified web bundle", async function () {
+    const { types } = await loadBundle("web.bundle.min.js");
+
+    assert.deepEqual(types, bundleTypes);
   });
 });
 
@@ -474,6 +516,83 @@ describe("Transactions", function () {
 
     assert.ok(Array.isArray(results));
     assert.ok(results.includes("Sgmyo7nUqPpVQWUfK72p5yIpd85QQbhGaWAF-I8L6yE"));
+  });
+});
+
+describe("secp256k1", function () {
+  const mainnetOwnerAddress = "RymI02hes920xGugzRJ3L54eGg-jVU-_R2uCI057_nU";
+
+  it("should sign and verify with no import map entry for it", async function () {
+    const result = await page.evaluate(async (mainnetTx) => {
+      const key = await arweave.wallets.generate({ type: "secp256k1" });
+      const tx = await arweave.createTransaction(
+        { data: "test", last_tx: "", reward: "0" },
+        key
+      );
+      await arweave.transactions.sign(tx, key);
+      const mainnet = arweave.transactions.fromRaw(mainnetTx);
+
+      return {
+        importMap: document.querySelector('script[type="importmap"]')!
+          .textContent,
+        owner: tx.owner,
+        verified: await arweave.transactions.verify(tx),
+        signer: await arweave.wallets.ownerToAddress(
+          await arweave.transactions.getOwner(tx)
+        ),
+        address: await arweave.wallets.jwkToAddress(key),
+        mainnetVerified: await arweave.transactions.verify(mainnet),
+        mainnetSigner: await arweave.wallets.ownerToAddress(
+          await arweave.transactions.getOwner(mainnet)
+        ),
+      };
+    }, signedEcdsaTxFixture);
+
+    assert.doesNotMatch(result.importMap!, /@noble/);
+    assert.equal(result.owner, "");
+    assert.equal(result.verified, true);
+    assert.equal(result.signer, result.address);
+    assert.equal(result.mainnetVerified, true);
+    assert.equal(result.mainnetSigner, mainnetOwnerAddress);
+  });
+
+  it("should sign and verify in a module service worker", async function () {
+    const workerPage = await open("/blank");
+    try {
+      const result = await workerPage.evaluate(async () => {
+        // rejects if the worker's module graph fails to load
+        const registration = await navigator.serviceWorker.register("/sw.js", {
+          type: "module",
+        });
+        try {
+          const worker = (registration.installing ??
+            registration.waiting ??
+            registration.active)!;
+          if (worker.state !== "activated") {
+            await new Promise<void>((resolve) =>
+              worker.addEventListener("statechange", () => {
+                if (worker.state === "activated") resolve();
+              })
+            );
+          }
+          const { port1, port2 } = new MessageChannel();
+          const reply = new Promise<any>((resolve) => {
+            port1.onmessage = (event) => resolve(event.data);
+          });
+          worker.postMessage(null, [port2]);
+          return await reply;
+        } finally {
+          await registration.unregister();
+        }
+      });
+
+      assert.equal(result.error, undefined);
+      assert.equal(result.owner, "");
+      assert.equal(result.verified, true);
+      assert.equal(result.signer, result.address);
+    } finally {
+      await workerPage.close();
+    }
   });
 });
 
