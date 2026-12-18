@@ -24,6 +24,7 @@ Arweave JS is the JavaScript/TypeScript SDK for interacting with the Arweave net
       - [Get the wallet address for a private key](#get-the-wallet-address-for-a-private-key)
       - [Get an address balance](#get-an-address-balance)
       - [Get the last transaction ID from a wallet](#get-the-last-transaction-id-from-a-wallet)
+      - [secp256k1 (ECDSA) wallets](#secp256k1-ecdsa-wallets)
     - [Transactions](#transactions)
       - [Create a data transaction](#create-a-data-transaction)
       - [Create a wallet to wallet transaction](#create-a-wallet-to-wallet-transaction)
@@ -265,6 +266,35 @@ arweave.wallets.getLastTransactionID('1seRanklLU_1VTGkEk7P0xAwMJfA7owA1JHW5KyZKl
     //3pXpj43Tk8QzDAoERjHE3ED7oEKLKephjnVakvkiHF8
 });
 ```
+
+#### secp256k1 (ECDSA) wallets
+
+Arweave also accepts transactions signed with secp256k1 keys. Generate one with `type: 'secp256k1'`, then create and sign transactions just as with an RSA key:
+
+```js
+const key = await arweave.wallets.generate({ type: 'secp256k1' });
+// { kty: 'EC', crv: 'secp256k1', x: '...', y: '...', d: '...' }
+
+const address = await arweave.wallets.jwkToAddress(key);
+
+const transaction = await arweave.createTransaction({ data: 'hello' }, key);
+await arweave.transactions.sign(transaction, key);
+```
+
+The key is the JWK format the Arweave node uses for its own secp256k1 keyfiles.
+
+A secp256k1 transaction has an empty `owner`: the public key is recovered from the signature instead. To find out who signed a transaction, RSA or secp256k1, use `getOwner`:
+
+```js
+const owner = await arweave.transactions.getOwner(transaction);
+const signer = await arweave.wallets.ownerToAddress(owner);
+```
+
+`ownerToAddress('')` throws, rather than return an address that belongs to no one.
+
+> **Check the signer, not just `verify()`.** For a secp256k1 transaction, `verify()` confirms that *some* key signed it. If a field was changed after signing, the signature recovers to a different key and `verify()` still returns `true`. Compare the address from `getOwner()` with the one you expect.
+
+Support is built in: there is nothing extra to install and no import map entry to add. It adds about 17 KB (gzipped) to the web build.
 
 ### Transactions
 
