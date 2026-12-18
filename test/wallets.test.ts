@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import Arweave from "arweave";
 import { arweaveInstance, initInstance } from "./_instance.ts";
 import jwk from "./fixtures/arweave-keyfile-fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw.json" with { type: "json" };
 import fixture from "./fixtures/node_driver_crypto.json" with { type: "json" };
@@ -34,21 +35,21 @@ describe("Wallets and keys", function () {
     assert.equal(walletA.e, "AQAB");
 
     /** extra tests that private matches public */
-    const sigA = await arweave.crypto.sign(
+    const sigA = await Arweave.crypto.sign(
       walletA,
       new Uint8Array([1, 2, 3, 4])
     );
-    const verifyA = await arweave.crypto.verify(
+    const verifyA = await Arweave.crypto.verify(
       walletA.n,
       new Uint8Array([1, 2, 3, 4]),
       sigA
     );
     assert.equal(verifyA, true);
-    const sigB = await arweave.crypto.sign(
+    const sigB = await Arweave.crypto.sign(
       walletB,
       new Uint8Array([1, 2, 3, 4])
     );
-    const verifyB = await arweave.crypto.verify(
+    const verifyB = await Arweave.crypto.verify(
       walletB.n,
       new Uint8Array([1, 2, 3, 4]),
       sigB
@@ -63,8 +64,8 @@ describe("Wallets and keys", function () {
     assert.match(addressB, digestRegex);
     assert.notEqual(addressA, addressB);
 
-    assert.equal(arweave.utils.b64UrlToBuffer(walletA.n).byteLength, 4096 / 8);
-    assert.equal(arweave.utils.b64UrlToBuffer(walletB.n).byteLength, 4096 / 8);
+    assert.equal(Arweave.utils.b64UrlToBuffer(walletA.n).byteLength, 4096 / 8);
+    assert.equal(Arweave.utils.b64UrlToBuffer(walletB.n).byteLength, 4096 / 8);
   });
 
   it("should get wallet info", { timeout }, async function () {
@@ -114,15 +115,15 @@ describe("Wallets and keys", function () {
 
 describe("Signature verification", function () {
   const timeout = 20000;
-  const data = arweave.utils.stringToBuffer(fixture.signedData);
+  const data = Arweave.utils.stringToBuffer(fixture.signedData);
 
   it(
     "should verify a signature made by the node:crypto driver",
     { timeout },
     async function () {
-      const signature = arweave.utils.b64UrlToBuffer(fixture.signatureMaxSalt);
+      const signature = Arweave.utils.b64UrlToBuffer(fixture.signatureMaxSalt);
 
-      assert.equal(await arweave.crypto.verify(jwk.n, data, signature), true);
+      assert.equal(await Arweave.crypto.verify(jwk.n, data, signature), true);
     }
   );
 
@@ -132,9 +133,9 @@ describe("Signature verification", function () {
       `should verify a signature with salt length ${saltLength}`,
       { timeout },
       async function () {
-        const signature = await arweave.crypto.sign(jwk, data, { saltLength });
+        const signature = await Arweave.crypto.sign(jwk, data, { saltLength });
 
-        assert.equal(await arweave.crypto.verify(jwk.n, data, signature), true);
+        assert.equal(await Arweave.crypto.verify(jwk.n, data, signature), true);
       }
     );
   }
@@ -143,21 +144,21 @@ describe("Signature verification", function () {
     "should reject a tampered signature or tampered data",
     { timeout },
     async function () {
-      const signature = await arweave.crypto.sign(jwk, data, {
+      const signature = await Arweave.crypto.sign(jwk, data, {
         saltLength: 20,
       });
 
       const badSignature = Uint8Array.from(signature);
       badSignature[10] ^= 1;
       assert.equal(
-        await arweave.crypto.verify(jwk.n, data, badSignature),
+        await Arweave.crypto.verify(jwk.n, data, badSignature),
         false
       );
 
       const badData = Uint8Array.from(data);
       badData[0] ^= 1;
       assert.equal(
-        await arweave.crypto.verify(jwk.n, badData, signature),
+        await Arweave.crypto.verify(jwk.n, badData, signature),
         false
       );
     }

@@ -68,7 +68,7 @@ export default class Arweave {
     this.wallets = new Wallets(this.api, Arweave.crypto);
     this.chunks = new Chunks(this.api);
     this.transactions = new Transactions(this.api, Arweave.crypto, this.chunks);
-    this.silo = new Silo(this.api, this.crypto, this.transactions);
+    this.silo = new Silo(this.api, Arweave.crypto, this.transactions);
     this.network = new Network(this.api);
     this.blocks = new Blocks(this.api, this.network);
     this.ar = new Ar();
