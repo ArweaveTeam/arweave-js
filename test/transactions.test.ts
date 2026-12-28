@@ -336,33 +336,14 @@ describe("Transactions", function () {
     }
   );
 
-  it("should refuse to verify a secp256k1 transaction", async function () {
+  it("should not verify a secp256k1 transaction", async function () {
     const tx = arweave.transactions.fromRaw(signedEcdsaTxFixture);
 
-    await assert.rejects(
-      arweave.transactions.verify(tx),
-      /secp256k1 transactions aren't supported/
-    );
+    assert.equal(await arweave.transactions.verify(tx), false);
     // its signature doesn't cover the empty owner these bytes would include
     await assert.rejects(
       tx.getSignatureData(),
       /secp256k1 transactions aren't supported/
-    );
-  });
-
-  it("should refuse EC keys rather than fall back to an external wallet", async function () {
-    const ec = { kty: "EC", crv: "secp256k1", x: "x", y: "y", d: "d" } as any;
-    const attributes = { data: "test", last_tx: "", reward: "0" };
-
-    await assert.rejects(
-      arweave.createTransaction(attributes, ec),
-      /secp256k1 and other EC keys aren't supported/
-    );
-
-    const tx = await arweave.createTransaction(attributes);
-    await assert.rejects(
-      arweave.transactions.sign(tx, ec),
-      /secp256k1 and other EC keys aren't supported/
     );
   });
 

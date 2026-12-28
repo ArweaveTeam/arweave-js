@@ -16,29 +16,23 @@ describe("Key type dispatch", function () {
     assert.equal(keyType.publicKey(rsaJwk), rsaJwk.n);
   });
 
-  it("should refuse EC keys", function () {
-    for (const crv of ["secp256k1", "P-256"]) {
-      assert.throws(
-        () => keyTypeOf({ kty: "EC", crv, x: "x", y: "y" }, Arweave.crypto),
-        /secp256k1 and other EC keys aren't supported/
-      );
+  // sign() then hands the tx to an external wallet, if there is one, as before
+  it("should fall back to RSA, which rejects other JWKs", function () {
+    for (const jwk of [
+      { kty: "EC", crv: "secp256k1", x: "x", y: "y", d: "d" },
+      { kty: "RSA", n: rsaJwk.n, e: rsaJwk.e },
+    ]) {
+      assert.equal(keyTypeOf(jwk, Arweave.crypto).matches(jwk), false);
     }
   });
 
-  it("should fall back to RSA, which rejects other JWKs", function () {
-    const partial = { kty: "RSA", n: rsaJwk.n, e: rsaJwk.e };
-
-    assert.equal(keyTypeOf(partial, Arweave.crypto).matches(partial), false);
-  });
-
-  it("should refuse signed format 2 txs without an owner, as secp256k1", function () {
-    assert.throws(
-      () =>
-        keyTypeOfTransaction(
-          { format: 2, owner: "", signature: "sig" },
-          Arweave.crypto
-        ),
-      /secp256k1 transactions aren't supported/
+  it("should give no key type for signed format 2 txs without an owner, as secp256k1", function () {
+    assert.equal(
+      keyTypeOfTransaction(
+        { format: 2, owner: "", signature: "sig" },
+        Arweave.crypto
+      ),
+      undefined
     );
   });
 
@@ -54,7 +48,7 @@ describe("Key type dispatch", function () {
         Arweave.crypto
       );
 
-      assert.equal(keyType.matches(rsaJwk), true);
+      assert.equal(keyType?.matches(rsaJwk), true);
     }
   });
 });

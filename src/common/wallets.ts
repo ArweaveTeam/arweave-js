@@ -91,11 +91,6 @@ export default class Wallets {
   }
 
   public async ownerToAddress(owner: string): Promise<string> {
-    if (owner === "") {
-      throw new Error(
-        `Empty owner: secp256k1 transactions leave it empty, and arweave-js doesn't support them.`
-      );
-    }
     return ArweaveUtils.bufferTob64Url(
       await this.crypto.hash(ArweaveUtils.b64UrlToBuffer(owner))
     );

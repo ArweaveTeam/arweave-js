@@ -121,7 +121,7 @@ export default class Transactions {
     const ids: string[] = [];
     let after: string | undefined;
 
-    for (;;) {
+    for (; ;) {
       const res = await this.api.post("graphql", {
         query,
         variables: { name: tagName, value: tagValue, after },
@@ -221,7 +221,7 @@ export default class Transactions {
     if (transaction.format !== 2) {
       throw new Error(
         `Only format 2 transactions can be signed. Format ${transaction.format} is no longer ` +
-          `supported for signing; existing format 1 transactions can still be read and verified.`
+        `supported for signing; existing format 1 transactions can still be read and verified.`
       );
     }
 
@@ -274,17 +274,24 @@ export default class Transactions {
   }
 
   /**
-   * Checks the transaction's ID and signature. Throws for secp256k1 transactions, which aren't supported.
+   * Checks the transaction's ID and signature. Returns false for secp256k1 transactions, which aren't supported.
    */
   public async verify(transaction: Transaction): Promise<boolean> {
     if (transaction.format === 1) {
       console.warn(
         `Verifying legacy format 1 transaction ${transaction.id}. Format 1 is deprecated: ` +
-          `new format 1 transactions can no longer be created or signed.`
+        `new format 1 transactions can no longer be created or signed.`
       );
     }
 
     const keyType = keyTypeOfTransaction(transaction, this.crypto);
+    if (keyType === undefined) {
+      console.warn(
+        `Can't verify transaction ${transaction.id}: secp256k1 transactions aren't supported.`
+      );
+      return false;
+    }
+
     const signaturePayload = await transaction.getSignatureData();
 
     /**
