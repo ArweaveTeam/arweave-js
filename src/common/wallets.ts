@@ -1,12 +1,7 @@
 import Api from "./lib/api";
 import CryptoInterface from "./lib/crypto/crypto-interface";
-import {
-  JWKInterface,
-  Secp256k1JWKInterface,
-  WalletJWKInterface,
-} from "./lib/wallet";
+import { JWKInterface } from "./lib/wallet";
 import { keyTypeOf } from "./lib/crypto/key-types";
-import { secp256k1 } from "./lib/crypto/key-types/secp256k1";
 import * as ArweaveUtils from "./lib/utils";
 import "./lib/external-wallet";
 
@@ -58,30 +53,21 @@ export default class Wallets {
   }
 
   /**
-   * Generate a new wallet key: RSA by default, or `{ type: "secp256k1" }` for ECDSA.
+   * Generate a new wallet key. RSA is the only type today; `type` picks among any added later.
    */
-  public generate(options?: { type?: "rsa" }): Promise<JWKInterface>;
-  public generate(options: {
-    type: "secp256k1";
-  }): Promise<Secp256k1JWKInterface>;
-  public generate(options?: {
-    type?: "rsa" | "secp256k1";
-  }): Promise<WalletJWKInterface>;
-  public generate({
+  public async generate({
     type = "rsa",
-  }: { type?: "rsa" | "secp256k1" } = {}): Promise<WalletJWKInterface> {
+  }: { type?: "rsa" } = {}): Promise<JWKInterface> {
     switch (type) {
       case "rsa":
         return this.crypto.generateJWK();
-      case "secp256k1":
-        return secp256k1.generate();
       default:
         throw new Error(`Unknown key type: ${type}`);
     }
   }
 
   public async jwkToAddress(
-    jwk?: WalletJWKInterface | "use_wallet"
+    jwk?: JWKInterface | "use_wallet"
   ): Promise<string> {
     if (!jwk || jwk === "use_wallet") {
       return this.getAddress();
@@ -90,9 +76,7 @@ export default class Wallets {
     }
   }
 
-  public async getAddress(
-    jwk?: WalletJWKInterface | "use_wallet"
-  ): Promise<string> {
+  public async getAddress(jwk?: JWKInterface | "use_wallet"): Promise<string> {
     if (!jwk || jwk === "use_wallet") {
       try {
         await arweaveWallet.connect(["ACCESS_ADDRESS"]);
@@ -109,7 +93,7 @@ export default class Wallets {
   public async ownerToAddress(owner: string): Promise<string> {
     if (owner === "") {
       throw new Error(
-        `Empty owner: secp256k1 transactions leave it empty. Use transactions.getOwner(tx) to recover it.`
+        `Empty owner: secp256k1 transactions leave it empty, and arweave-js doesn't support them.`
       );
     }
     return ArweaveUtils.bufferTob64Url(

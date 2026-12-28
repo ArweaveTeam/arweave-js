@@ -5,7 +5,7 @@ import CryptoInterface, {
 import ArweaveError, { ArweaveErrorType, getError } from "./lib/error";
 import Transaction from "./lib/transaction";
 import * as ArweaveUtils from "./lib/utils";
-import { WalletJWKInterface } from "./lib/wallet";
+import { JWKInterface } from "./lib/wallet";
 import { keyTypeOf, keyTypeOfTransaction } from "./lib/crypto/key-types";
 import {
   TransactionUploader,
@@ -215,7 +215,7 @@ export default class Transactions {
 
   public async sign(
     transaction: Transaction,
-    jwk?: WalletJWKInterface | "use_wallet", //"use_wallet" for backwards compatibility only
+    jwk?: JWKInterface | "use_wallet", //"use_wallet" for backwards compatibility only
     options?: SignatureOptions
   ): Promise<void> {
     if (transaction.format !== 2) {
@@ -274,8 +274,7 @@ export default class Transactions {
   }
 
   /**
-   * Checks the transaction's ID and signature. A secp256k1 transaction names no owner: altered fields still verify,
-   * as a signature by some other key, so check who signed it with `getOwner()`.
+   * Checks the transaction's ID and signature. Throws for secp256k1 transactions, which aren't supported.
    */
   public async verify(transaction: Transaction): Promise<boolean> {
     if (transaction.format === 1) {
@@ -285,6 +284,7 @@ export default class Transactions {
       );
     }
 
+    const keyType = keyTypeOfTransaction(transaction, this.crypto);
     const signaturePayload = await transaction.getSignatureData();
 
     /**
@@ -307,42 +307,14 @@ export default class Transactions {
     }
 
     /**
-     * Now verify the signature is valid and signed by the owner wallet (owner field = originating wallet public key,
-     * or empty for secp256k1, whose public key is recovered from the signature).
+     * Now verify the signature is valid and signed by the owner wallet (owner field = originating wallet public key).
      */
-    const signer = await keyTypeOfTransaction(transaction, this.crypto).signer(
+    const signer = await keyType.signer(
       transaction.owner,
       signaturePayload,
       rawSignature
     );
     return signer !== undefined;
-  }
-
-  /**
-   * The public key of the wallet that signed `transaction`, b64url; `wallets.ownerToAddress` turns it into the address.
-   * RSA transactions carry it in `owner`. secp256k1 transactions leave `owner` empty, so it's recovered from the signature.
-   */
-  public async getOwner(transaction: Transaction): Promise<string> {
-    if (transaction.owner !== "") {
-      return transaction.owner;
-    }
-    if (transaction.signature === "") {
-      throw new Error(
-        `Transaction has no owner and no signature to recover it from.`
-      );
-    }
-
-    const owner = await keyTypeOfTransaction(transaction, this.crypto).signer(
-      transaction.owner,
-      await transaction.getSignatureData(),
-      transaction.get("signature", { decode: true, string: false })
-    );
-    if (owner === undefined) {
-      throw new Error(
-        `Invalid transaction signature: can't recover the owner from it.`
-      );
-    }
-    return owner;
   }
 
   public async post(

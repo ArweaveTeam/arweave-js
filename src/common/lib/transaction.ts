@@ -251,6 +251,11 @@ export default class Transaction
           tags,
         ]);
       case 2:
+        // the node's rule: signed with no owner is secp256k1, which leaves the owner out of these bytes
+        if (this.owner === "" && this.signature !== "") {
+          throw new Error(`secp256k1 transactions aren't supported.`);
+        }
+
         if (!this.data_root) {
           await this.prepareChunks(this.data);
         }
@@ -262,9 +267,7 @@ export default class Transaction
 
         const hashList = [
           ArweaveUtils.stringToBuffer(this.format.toString()),
-          ...(this.owner === "" // secp256k1 txs have no owner
-            ? []
-            : [this.get("owner", { decode: true, string: false })]),
+          this.get("owner", { decode: true, string: false }),
           this.get("target", { decode: true, string: false }),
           ArweaveUtils.stringToBuffer(this.quantity),
           ArweaveUtils.stringToBuffer(this.reward),

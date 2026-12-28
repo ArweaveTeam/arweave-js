@@ -1,8 +1,8 @@
 import { SignatureOptions } from "../crypto-interface";
-import { WalletJWKInterface } from "../../wallet";
+import { JWKInterface } from "../../wallet";
 
 /** One wallet key type: how its keys make addresses, owners and signatures. */
-export interface KeyType<JWK extends WalletJWKInterface = WalletJWKInterface> {
+export interface KeyType<JWK extends object = JWKInterface> {
   /** Whether `jwk` is a key of this type that can sign. */
   matches(jwk: object): jwk is JWK;
 
@@ -11,7 +11,7 @@ export interface KeyType<JWK extends WalletJWKInterface = WalletJWKInterface> {
   /** The public key, b64url; its SHA-256 is the address. */
   publicKey(jwk: JWK): string;
 
-  /** What goes in `tx.owner`: RSA puts the public key there, ECDSA leaves it empty. */
+  /** What goes in `tx.owner`: RSA puts the public key there; a key type may leave it empty. */
   owner(jwk: JWK): string;
 
   sign(
