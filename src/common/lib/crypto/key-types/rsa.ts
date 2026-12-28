@@ -12,7 +12,6 @@ export function rsa(crypto: CryptoInterface): KeyType<JWKInterface> {
     publicKey: (jwk) => jwk.n,
     owner: (jwk) => jwk.n,
     sign: (jwk, data, options) => crypto.sign(jwk, data, options),
-    signer: async (owner, data, signature) =>
-      (await crypto.verify(owner, data, signature)) ? owner : undefined,
+    verify: (owner, data, signature) => crypto.verify(owner, data, signature),
   };
 }

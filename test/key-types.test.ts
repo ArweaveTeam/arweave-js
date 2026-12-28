@@ -26,19 +26,11 @@ describe("Key type dispatch", function () {
     }
   });
 
-  it("should give no key type for signed format 2 txs without an owner, as secp256k1", function () {
-    assert.equal(
-      keyTypeOfTransaction(
-        { format: 2, owner: "", signature: "sig" },
-        Arweave.crypto
-      ),
-      undefined
-    );
-  });
-
-  it("should pick RSA for every other tx", function () {
+  // secp256k1's shape too (signed format 2, empty owner): verify fails as before
+  it("should pick RSA for every tx", function () {
     for (const [format, owner, signature] of [
       [2, rsaJwk.n, "sig"],
+      [2, "", "sig"],
       [2, "", ""],
       [1, "", "sig"],
       [1, rsaJwk.n, "sig"],
@@ -48,7 +40,7 @@ describe("Key type dispatch", function () {
         Arweave.crypto
       );
 
-      assert.equal(keyType?.matches(rsaJwk), true);
+      assert.equal(keyType.matches(rsaJwk), true);
     }
   });
 });

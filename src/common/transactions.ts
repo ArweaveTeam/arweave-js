@@ -273,23 +273,12 @@ export default class Transactions {
     }
   }
 
-  /**
-   * Checks the transaction's ID and signature. Returns false for secp256k1 transactions, which aren't supported.
-   */
   public async verify(transaction: Transaction): Promise<boolean> {
     if (transaction.format === 1) {
       console.warn(
         `Verifying legacy format 1 transaction ${transaction.id}. Format 1 is deprecated: ` +
         `new format 1 transactions can no longer be created or signed.`
       );
-    }
-
-    const keyType = keyTypeOfTransaction(transaction, this.crypto);
-    if (keyType === undefined) {
-      console.warn(
-        `Can't verify transaction ${transaction.id}: secp256k1 transactions aren't supported.`
-      );
-      return false;
     }
 
     const signaturePayload = await transaction.getSignatureData();
@@ -316,12 +305,11 @@ export default class Transactions {
     /**
      * Now verify the signature is valid and signed by the owner wallet (owner field = originating wallet public key).
      */
-    const signer = await keyType.signer(
+    return keyTypeOfTransaction(transaction, this.crypto).verify(
       transaction.owner,
       signaturePayload,
       rawSignature
     );
-    return signer !== undefined;
   }
 
   public async post(

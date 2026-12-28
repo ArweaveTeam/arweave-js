@@ -20,10 +20,10 @@ export interface KeyType<JWK extends object = JWKInterface> {
     options?: SignatureOptions
   ): Promise<Uint8Array>;
 
-  /** The signer's public key, b64url, if `signature` over `data` is valid; otherwise undefined. */
-  signer(
+  /** Whether `signature` over `data` is valid for the tx's `owner`. */
+  verify(
     owner: string,
     data: Uint8Array,
     signature: Uint8Array
-  ): Promise<string | undefined>;
+  ): Promise<boolean>;
 }

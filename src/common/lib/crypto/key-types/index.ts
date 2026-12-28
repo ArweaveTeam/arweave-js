@@ -13,15 +13,12 @@ export function keyTypeOf(jwk: object, crypto: CryptoInterface): KeyType {
 }
 
 /**
- * The node's rule: a signed format 2 tx with an empty owner is secp256k1, anything else RSA.
- * undefined for secp256k1, which isn't supported.
+ * The key type that signed `tx`: only RSA so far. A new type adds its rule here, such as the
+ * node's for secp256k1: a signed format 2 tx with an empty owner.
  */
 export function keyTypeOfTransaction(
-  tx: Pick<Transaction, "format" | "owner" | "signature">,
+  _tx: Pick<Transaction, "format" | "owner" | "signature">,
   crypto: CryptoInterface
-): KeyType | undefined {
-  if (tx.format === 2 && tx.owner === "" && tx.signature !== "") {
-    return undefined;
-  }
+): KeyType {
   return rsa(crypto);
 }

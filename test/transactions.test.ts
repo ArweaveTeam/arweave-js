@@ -340,10 +340,15 @@ describe("Transactions", function () {
     const tx = arweave.transactions.fromRaw(signedEcdsaTxFixture);
 
     assert.equal(await arweave.transactions.verify(tx), false);
-    // its signature doesn't cover the empty owner these bytes would include
+    // the ID is still checked first, as before
     await assert.rejects(
-      tx.getSignatureData(),
-      /secp256k1 transactions aren't supported/
+      arweave.transactions.verify(
+        arweave.transactions.fromRaw({
+          ...signedEcdsaTxFixture,
+          id: signedV2TxFixture.id,
+        })
+      ),
+      /Invalid transaction signature or ID/
     );
   });
 
