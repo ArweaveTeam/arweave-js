@@ -7,9 +7,11 @@ import { openPage } from "./_browser.ts";
 import { approveConnect, setUpWallet, WALLET_ADDRESS } from "./_wallet.ts";
 
 // page globals, set up by index.html
-declare const Arweave: typeof ArweaveClass;
+declare const ArweaveUnderTest: typeof ArweaveClass;
 declare const arweave: ArweaveClass;
 declare const defaultIsGlobal: boolean;
+// set by a build, and by the wallet extension's own copy: read it only as a build loads
+declare const Arweave: typeof ArweaveClass;
 
 const { page, open, close, browser, extensionId } = await openPage();
 after(close);
@@ -32,7 +34,7 @@ describe("Common Utils", function () {
           (value) => {
             try {
               // @ts-ignore Ignoring to test non-strings
-              Arweave.utils[name](value);
+              ArweaveUnderTest.utils[name](value);
               return "did not throw";
             } catch (error) {
               return (error as Error).message;
@@ -65,7 +67,7 @@ describe("Common Utils", function () {
       await page.evaluate(
         (vectors) =>
           vectors.map((v) =>
-            Arweave.utils.bufferTob64(new Uint8Array(v.bytes))
+            ArweaveUnderTest.utils.bufferTob64(new Uint8Array(v.bytes))
           ),
         vectors
       ),
@@ -78,7 +80,7 @@ describe("Common Utils", function () {
       await page.evaluate(
         (vectors) =>
           vectors.map((v) =>
-            Arweave.utils.bufferTob64Url(new Uint8Array(v.bytes))
+            ArweaveUnderTest.utils.bufferTob64Url(new Uint8Array(v.bytes))
           ),
         vectors
       ),
@@ -91,7 +93,7 @@ describe("Common Utils", function () {
       await page.evaluate(
         (vectors) =>
           vectors.map((v) =>
-            Array.from(Arweave.utils.b64UrlToBuffer(v.b64Url))
+            Array.from(ArweaveUnderTest.utils.b64UrlToBuffer(v.b64Url))
           ),
         vectors
       ),
@@ -104,9 +106,9 @@ describe("Common Utils", function () {
 
     const result = await page.evaluate(
       (txId) => ({
-        length: Arweave.utils.b64UrlToBuffer(txId).length,
-        roundTrip: Arweave.utils.bufferTob64Url(
-          Arweave.utils.b64UrlToBuffer(txId)
+        length: ArweaveUnderTest.utils.b64UrlToBuffer(txId).length,
+        roundTrip: ArweaveUnderTest.utils.bufferTob64Url(
+          ArweaveUnderTest.utils.b64UrlToBuffer(txId)
         ),
       }),
       txId
@@ -118,15 +120,15 @@ describe("Common Utils", function () {
 
   it("b64UrlToBuffer() should throw on malformed base64", async () => {
     await assert.rejects(
-      page.evaluate(() => Arweave.utils.b64UrlToBuffer("aGVsb!8").length)
+      page.evaluate(() => ArweaveUnderTest.utils.b64UrlToBuffer("aGVsb!8").length)
     );
   });
 
   it("should round trip a utf-8 string", async () => {
     assert.equal(
       await page.evaluate(() =>
-        Arweave.utils.b64UrlToString(
-          Arweave.utils.stringToB64Url("hello world")
+        ArweaveUnderTest.utils.b64UrlToString(
+          ArweaveUnderTest.utils.stringToB64Url("hello world")
         )
       ),
       "hello world"
@@ -142,8 +144,8 @@ describe("Common Utils", function () {
         buffer[i] = (i * 7) % 256;
       }
 
-      const decoded = Arweave.utils.b64UrlToBuffer(
-        Arweave.utils.bufferTob64Url(buffer)
+      const decoded = ArweaveUnderTest.utils.b64UrlToBuffer(
+        ArweaveUnderTest.utils.bufferTob64Url(buffer)
       );
 
       return {
@@ -188,15 +190,21 @@ describe("Initialization", function () {
   async function loadBundle(file: string) {
     const bundlePage = await open("/blank");
     try {
-      await bundlePage.addScriptTag({
-        url: `/node_modules/arweave/bundles/${file}`,
-      });
-      return await bundlePage.evaluate(() => {
-        const instance = Arweave.init({ host: "arweave.net", port: 443 });
+      return await bundlePage.evaluate(async (url) => {
+        // onload runs straight after the bundle, before the wallet extension's own
+        // arweave-js could take the global
+        const dist = await new Promise<typeof ArweaveClass>((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = url;
+          script.onload = () => resolve(Arweave);
+          script.onerror = () => reject(new Error(`could not load ${url}`));
+          document.head.append(script);
+        });
+        const instance = dist.init({ host: "arweave.net", port: 443 });
         return {
           types: {
-            dist: typeof Arweave,
-            init: typeof Arweave.init,
+            dist: typeof dist,
+            init: typeof dist.init,
             instance: typeof instance,
           },
           components: [
@@ -205,10 +213,10 @@ describe("Initialization", function () {
             instance.wallets,
             instance.network,
             instance.silo,
-            Arweave.crypto,
+            dist.crypto,
           ].map((component) => component.constructor.name),
         };
-      });
+      }, `/node_modules/arweave/bundles/${file}`);
     } finally {
       await bundlePage.close();
     }
@@ -310,7 +318,7 @@ describe("Wallets and keys", function () {
     const results = await page.evaluate(async () => {
       const walletA = await arweave.wallets.generate();
       const walletB = await arweave.wallets.generate();
-      const data = Arweave.utils.stringToBuffer("arweave");
+      const data = ArweaveUnderTest.utils.stringToBuffer("arweave");
 
       const pairs = [
         [walletA, walletB],
@@ -318,22 +326,22 @@ describe("Wallets and keys", function () {
       ];
       return Promise.all(
         pairs.map(async ([wallet, other]) => {
-          const owner = Arweave.utils.b64UrlToBuffer(wallet.n);
-          const signature = await Arweave.crypto.sign(wallet, data);
+          const owner = ArweaveUnderTest.utils.b64UrlToBuffer(wallet.n);
+          const signature = await ArweaveUnderTest.crypto.sign(wallet, data);
           return {
             keys: Object.keys(wallet),
             kty: wallet.kty,
             e: wallet.e,
             ownerBytes: owner.byteLength,
-            verifiesOwn: await Arweave.crypto.verify(wallet.n, data, signature),
-            verifiesOther: await Arweave.crypto.verify(
+            verifiesOwn: await ArweaveUnderTest.crypto.verify(wallet.n, data, signature),
+            verifiesOther: await ArweaveUnderTest.crypto.verify(
               other.n,
               data,
               signature
             ),
             address: await arweave.wallets.jwkToAddress(wallet),
-            ownerHash: Arweave.utils.bufferTob64Url(
-              await Arweave.crypto.hash(owner)
+            ownerHash: ArweaveUnderTest.utils.bufferTob64Url(
+              await ArweaveUnderTest.crypto.hash(owner)
             ),
           };
         })
@@ -564,17 +572,17 @@ describe("Encryption", function () {
       const text = "some data to encrypt";
 
       const result = await page.evaluate(async (text) => {
-        const data = Arweave.utils.stringToBuffer(text);
+        const data = ArweaveUnderTest.utils.stringToBuffer(text);
 
         const key = crypto.getRandomValues(new Uint8Array(32));
 
-        const encrypted = await Arweave.crypto.encrypt(data, key);
+        const encrypted = await ArweaveUnderTest.crypto.encrypt(data, key);
 
-        const decrypted = await Arweave.crypto.decrypt(encrypted, key);
+        const decrypted = await ArweaveUnderTest.crypto.decrypt(encrypted, key);
 
         return {
           length: encrypted.length,
-          decrypted: Arweave.utils.bufferToString(decrypted),
+          decrypted: ArweaveUnderTest.utils.bufferToString(decrypted),
         };
       }, text);
 
@@ -591,17 +599,17 @@ describe("Encryption", function () {
       const text = "some data to encrypt";
 
       const result = await page.evaluate(async (text) => {
-        const data = Arweave.utils.stringToBuffer(text);
+        const data = ArweaveUnderTest.utils.stringToBuffer(text);
 
         const key = "super-secret-password";
 
-        const encrypted = await Arweave.crypto.encrypt(data, key);
+        const encrypted = await ArweaveUnderTest.crypto.encrypt(data, key);
 
-        const decrypted = await Arweave.crypto.decrypt(encrypted, key);
+        const decrypted = await ArweaveUnderTest.crypto.decrypt(encrypted, key);
 
         return {
           length: encrypted.length,
-          decrypted: Arweave.utils.bufferToString(decrypted),
+          decrypted: ArweaveUnderTest.utils.bufferToString(decrypted),
         };
       }, text);
 
@@ -628,7 +636,7 @@ describe("Silo Web", function () {
         "thing.1"
       );
 
-      return { verified, decrypted: Arweave.utils.bufferToString(decrypted) };
+      return { verified, decrypted: ArweaveUnderTest.utils.bufferToString(decrypted) };
     }, signedV1TxFixture);
 
     assert.equal(typeof result.verified, "boolean");
@@ -668,7 +676,7 @@ describe("Silo Web", function () {
           byteLength,
           dataRoot: transaction.data_root,
           verified,
-          decrypted: Arweave.utils.bufferToString(decrypted),
+          decrypted: ArweaveUnderTest.utils.bufferToString(decrypted),
         };
       });
 
@@ -690,7 +698,7 @@ describe("Silo Web", function () {
     { timeout: 20000 },
     async function () {
       const decrypted = await page.evaluate(async () =>
-        Arweave.utils.bufferToString(await arweave.silo.get("thing.1"))
+        ArweaveUnderTest.utils.bufferToString(await arweave.silo.get("thing.1"))
       );
 
       assert.equal(typeof decrypted, "string");
