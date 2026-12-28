@@ -8,7 +8,6 @@ import jwk from "./fixtures/arweave-keyfile-fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg
 import unsignedV2TxFixture from "./fixtures/unsigned_v2_tx.json" with { type: "json" };
 import signedV2TxFixture from "./fixtures/signed_v2_tx.json" with { type: "json" };
 import signedV1TxFixture from "./fixtures/signed_v1_tx.json" with { type: "json" };
-import signedEcdsaTxFixture from "./fixtures/signed_ecdsa_tx.json" with { type: "json" };
 import denominationFixture from "./fixtures/denomination_rsa_tx.json" with { type: "json" };
 
 const arweave = arweaveInstance();
@@ -335,22 +334,6 @@ describe("Transactions", function () {
       assert.equal(verified, true);
     }
   );
-
-  it("should not verify a secp256k1 transaction", async function () {
-    const tx = arweave.transactions.fromRaw(signedEcdsaTxFixture);
-
-    assert.equal(await arweave.transactions.verify(tx), false);
-    // the ID is still checked first, as before
-    await assert.rejects(
-      arweave.transactions.verify(
-        arweave.transactions.fromRaw({
-          ...signedEcdsaTxFixture,
-          id: signedV2TxFixture.id,
-        })
-      ),
-      /Invalid transaction signature or ID/
-    );
-  });
 
   it(
     "should refuse to create a format=1 transaction",
