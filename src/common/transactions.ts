@@ -121,7 +121,7 @@ export default class Transactions {
     const ids: string[] = [];
     let after: string | undefined;
 
-    for (; ;) {
+    for (;;) {
       const res = await this.api.post("graphql", {
         query,
         variables: { name: tagName, value: tagValue, after },
@@ -221,7 +221,7 @@ export default class Transactions {
     if (transaction.format !== 2) {
       throw new Error(
         `Only format 2 transactions can be signed. Format ${transaction.format} is no longer ` +
-        `supported for signing; existing format 1 transactions can still be read and verified.`
+          `supported for signing; existing format 1 transactions can still be read and verified.`
       );
     }
 
@@ -277,7 +277,7 @@ export default class Transactions {
     if (transaction.format === 1) {
       console.warn(
         `Verifying legacy format 1 transaction ${transaction.id}. Format 1 is deprecated: ` +
-        `new format 1 transactions can no longer be created or signed.`
+          `new format 1 transactions can no longer be created or signed.`
       );
     }
 

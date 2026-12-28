@@ -120,7 +120,9 @@ describe("Common Utils", function () {
 
   it("b64UrlToBuffer() should throw on malformed base64", async () => {
     await assert.rejects(
-      page.evaluate(() => ArweaveUnderTest.utils.b64UrlToBuffer("aGVsb!8").length)
+      page.evaluate(
+        () => ArweaveUnderTest.utils.b64UrlToBuffer("aGVsb!8").length
+      )
     );
   });
 
@@ -193,13 +195,15 @@ describe("Initialization", function () {
       return await bundlePage.evaluate(async (url) => {
         // onload runs straight after the bundle, before the wallet extension's own
         // arweave-js could take the global
-        const dist = await new Promise<typeof ArweaveClass>((resolve, reject) => {
-          const script = document.createElement("script");
-          script.src = url;
-          script.onload = () => resolve(Arweave);
-          script.onerror = () => reject(new Error(`could not load ${url}`));
-          document.head.append(script);
-        });
+        const dist = await new Promise<typeof ArweaveClass>(
+          (resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = url;
+            script.onload = () => resolve(Arweave);
+            script.onerror = () => reject(new Error(`could not load ${url}`));
+            document.head.append(script);
+          }
+        );
         const instance = dist.init({ host: "arweave.net", port: 443 });
         return {
           types: {
@@ -222,7 +226,11 @@ describe("Initialization", function () {
     }
   }
 
-  const bundleTypes = { dist: "function", init: "function", instance: "object" };
+  const bundleTypes = {
+    dist: "function",
+    init: "function",
+    instance: "object",
+  };
 
   it("should initialize from the web bundle", async function () {
     const { types, components } = await loadBundle("web.bundle.js");
@@ -333,7 +341,11 @@ describe("Wallets and keys", function () {
             kty: wallet.kty,
             e: wallet.e,
             ownerBytes: owner.byteLength,
-            verifiesOwn: await ArweaveUnderTest.crypto.verify(wallet.n, data, signature),
+            verifiesOwn: await ArweaveUnderTest.crypto.verify(
+              wallet.n,
+              data,
+              signature
+            ),
             verifiesOther: await ArweaveUnderTest.crypto.verify(
               other.n,
               data,
@@ -636,7 +648,10 @@ describe("Silo Web", function () {
         "thing.1"
       );
 
-      return { verified, decrypted: ArweaveUnderTest.utils.bufferToString(decrypted) };
+      return {
+        verified,
+        decrypted: ArweaveUnderTest.utils.bufferToString(decrypted),
+      };
     }, signedV1TxFixture);
 
     assert.equal(typeof result.verified, "boolean");
