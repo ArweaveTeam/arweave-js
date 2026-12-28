@@ -8,6 +8,7 @@ import jwk from "./fixtures/arweave-keyfile-fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg
 import unsignedV2TxFixture from "./fixtures/unsigned_v2_tx.json" with { type: "json" };
 import signedV2TxFixture from "./fixtures/signed_v2_tx.json" with { type: "json" };
 import signedV1TxFixture from "./fixtures/signed_v1_tx.json" with { type: "json" };
+import signedEcdsaTxFixture from "./fixtures/signed_ecdsa_tx.json" with { type: "json" };
 import denominationFixture from "./fixtures/denomination_rsa_tx.json" with { type: "json" };
 
 const arweave = arweaveInstance();
@@ -334,6 +335,36 @@ describe("Transactions", function () {
       assert.equal(verified, true);
     }
   );
+
+  it("should refuse to verify a secp256k1 transaction", async function () {
+    const tx = arweave.transactions.fromRaw(signedEcdsaTxFixture);
+
+    await assert.rejects(
+      arweave.transactions.verify(tx),
+      /secp256k1 transactions aren't supported/
+    );
+    // its signature doesn't cover the empty owner these bytes would include
+    await assert.rejects(
+      tx.getSignatureData(),
+      /secp256k1 transactions aren't supported/
+    );
+  });
+
+  it("should refuse EC keys rather than fall back to an external wallet", async function () {
+    const ec = { kty: "EC", crv: "secp256k1", x: "x", y: "y", d: "d" } as any;
+    const attributes = { data: "test", last_tx: "", reward: "0" };
+
+    await assert.rejects(
+      arweave.createTransaction(attributes, ec),
+      /secp256k1 and other EC keys aren't supported/
+    );
+
+    const tx = await arweave.createTransaction(attributes);
+    await assert.rejects(
+      arweave.transactions.sign(tx, ec),
+      /secp256k1 and other EC keys aren't supported/
+    );
+  });
 
   it(
     "should refuse to create a format=1 transaction",

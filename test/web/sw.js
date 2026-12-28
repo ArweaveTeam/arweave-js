@@ -11,18 +11,15 @@ const arweave = Arweave.init({
 
 self.addEventListener("message", async ({ ports: [port] }) => {
   try {
-    const key = await arweave.wallets.generate({ type: "secp256k1" });
+    const key = await arweave.wallets.generate();
     const tx = await arweave.createTransaction(
       { data: "service worker", last_tx: "", reward: "0" },
       key
     );
     await arweave.transactions.sign(tx, key);
     port.postMessage({
-      owner: tx.owner,
       verified: await arweave.transactions.verify(tx),
-      signer: await arweave.wallets.ownerToAddress(
-        await arweave.transactions.getOwner(tx)
-      ),
+      signer: await arweave.wallets.ownerToAddress(tx.owner),
       address: await arweave.wallets.jwkToAddress(key),
     });
   } catch (error) {

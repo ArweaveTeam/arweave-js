@@ -36,28 +36,6 @@ describe("Node distribution", function () {
     assertDist(Arweave);
     assertComponents(Arweave.init({ host: "arweave.net", logging: false }));
   });
-
-  it("should sign and verify secp256k1 from the CommonJS build", async function () {
-    const arweave = require("arweave").init({
-      host: "arweave.net",
-      logging: false,
-    });
-    const key = await arweave.wallets.generate({ type: "secp256k1" });
-    const tx = await arweave.createTransaction(
-      { data: "dist", last_tx: "", reward: "0" },
-      key
-    );
-    await arweave.transactions.sign(tx, key);
-
-    assert.equal(tx.owner, "");
-    assert.equal(await arweave.transactions.verify(tx), true);
-    assert.equal(
-      await arweave.wallets.ownerToAddress(
-        await arweave.transactions.getOwner(tx)
-      ),
-      await arweave.wallets.jwkToAddress(key)
-    );
-  });
 });
 
 // Cloudflare Workers, Deno and React Native have no location; Chrome always does
@@ -88,37 +66,18 @@ describe("Web init without location", function () {
 describe("Shipped files", function () {
   const packageDir = dirname(require.resolve("arweave/package.json"));
 
-  /** Shipped .js and .d.ts files in node/, web/ and bundles/, with their text. */
-  const shipped = ["node", "web", "bundles"].flatMap((dir) => {
-    const files = readdirSync(join(packageDir, dir), { recursive: true })
-      .map(String)
-      .filter((file) => file.endsWith(".js") || file.endsWith(".d.ts"));
-    assert.ok(files.length > 0, `${dir}/ has no files`);
-    return files.map((file) => ({
-      path: `${dir}/${file}`,
-      text: readFileSync(join(packageDir, dir, file), "utf8"),
-    }));
-  });
-
-  it("should not depend on @noble/curves", function () {
-    const { dependencies } = require("arweave/package.json");
-
-    assert.deepEqual(
-      Object.keys(dependencies).filter((name) => name.startsWith("@noble/")),
-      []
-    );
-  });
-
-  it("should leave no @noble import in node/, web/ or bundles/", function () {
-    for (const { path, text } of shipped) {
-      assert.doesNotMatch(text, /["'`]@noble\//, path);
-    }
-  });
-
   // service workers refuse import(), and bundlers keep it in their output
   it("should leave no import() in node/, web/ or bundles/", function () {
-    for (const { path, text } of shipped) {
-      if (path.endsWith(".js")) assert.doesNotMatch(text, /\bimport\s*\(/, path);
+    for (const dir of ["node", "web", "bundles"]) {
+      const files = readdirSync(join(packageDir, dir), { recursive: true })
+        .map(String)
+        .filter((file) => file.endsWith(".js"));
+      assert.ok(files.length > 0, `${dir}/ has no .js files`);
+
+      for (const file of files) {
+        const text = readFileSync(join(packageDir, dir, file), "utf8");
+        assert.doesNotMatch(text, /\bimport\s*\(/, `${dir}/${file}`);
+      }
     }
   });
 });

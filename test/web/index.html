@@ -14,6 +14,9 @@
     <script type="module">
       import Arweave from "arweave";
 
+      // checked now: the wallet extension injects its own arweave-js, which may take the global later
+      globalThis.defaultIsGlobal = globalThis.Arweave === Arweave;
+
       globalThis.arweave = Arweave.init({
         host: "arweave.net",
         port: 443,

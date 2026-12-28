@@ -111,6 +111,30 @@ describe("Wallets and keys", function () {
     assert.equal(typeof address, "string");
     assert.equal(address, "fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw");
   });
+
+  // secp256k1 transactions leave owner empty; its SHA-256 is no one's address
+  it("should refuse an empty owner", async function () {
+    await assert.rejects(
+      arweave.wallets.ownerToAddress(""),
+      /Empty owner: secp256k1 transactions leave it empty/
+    );
+  });
+
+  it("should refuse to generate an unknown key type", async function () {
+    await assert.rejects(
+      arweave.wallets.generate({ type: "secp256k1" } as any),
+      /Unknown key type: secp256k1/
+    );
+  });
+
+  it("should refuse to resolve an EC key to an address", async function () {
+    const ec = { kty: "EC", crv: "secp256k1", x: "x", y: "y" } as any;
+
+    await assert.rejects(
+      arweave.wallets.jwkToAddress(ec),
+      /secp256k1 and other EC keys aren't supported/
+    );
+  });
 });
 
 describe("Signature verification", function () {
