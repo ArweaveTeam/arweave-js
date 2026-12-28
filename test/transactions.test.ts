@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import * as crypto from "crypto";
+import Arweave from "arweave";
 import { Transaction } from "arweave/node/lib/transaction.js";
 import { arweaveInstance, initInstance } from "./_instance.ts";
 import jwk from "./fixtures/arweave-keyfile-fOVzBRTBnyt4VrUUYadBH8yras_-jhgpmNgg-5b3vEw.json" with { type: "json" };
@@ -293,7 +294,7 @@ describe("Transactions", function () {
     "should support format=2 transaction signing",
     { timeout },
     async function () {
-      const data = arweave.utils.b64UrlToBuffer(unsignedV2TxFixture.data);
+      const data = Arweave.utils.b64UrlToBuffer(unsignedV2TxFixture.data);
       const expectedSignature = signedV2TxFixture.signature;
       const expectedDataRoot = signedV2TxFixture.data_root;
 
@@ -311,7 +312,7 @@ describe("Transactions", function () {
       // that matches the test fixture
       await arweave.transactions.sign(tx, jwk, { saltLength: 0 });
 
-      let dataRoot = arweave.utils.bufferTob64Url(
+      let dataRoot = Arweave.utils.bufferTob64Url(
         tx.get("data_root", { decode: true, string: false })
       );
       assert.equal(dataRoot, expectedDataRoot);

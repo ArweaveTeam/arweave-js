@@ -7,6 +7,7 @@ import Transactions from "./transactions";
 import Wallets from "./wallets";
 import Transaction, { TransactionInterface, Tag } from "./lib/transaction";
 import { JWKInterface } from "./lib/wallet";
+import { keyTypeOf } from "./lib/crypto/key-types";
 import * as ArweaveUtils from "./lib/utils";
 import Silo from "./silo";
 import Chunks from "./chunks";
@@ -67,7 +68,7 @@ export default class Arweave {
     this.wallets = new Wallets(this.api, Arweave.crypto);
     this.chunks = new Chunks(this.api);
     this.transactions = new Transactions(this.api, Arweave.crypto, this.chunks);
-    this.silo = new Silo(this.api, this.crypto, this.transactions);
+    this.silo = new Silo(this.api, Arweave.crypto, this.transactions);
     this.network = new Network(this.api);
     this.blocks = new Blocks(this.api, this.network);
     this.ar = new Ar();
@@ -112,7 +113,7 @@ export default class Arweave {
 
     if (attributes.owner == undefined) {
       if (jwk && jwk !== "use_wallet") {
-        transaction.owner = jwk.n;
+        transaction.owner = keyTypeOf(jwk, Arweave.crypto).owner(jwk);
       }
     }
 

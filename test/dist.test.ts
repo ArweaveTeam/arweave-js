@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import Arweave from "arweave";
 
@@ -20,13 +22,6 @@ function assertDist(dist: any) {
   assert.equal(typeof dist.init, "function");
 }
 
-/** Imports a web build for its side effect and returns what it set on globalThis. */
-async function importGlobal(specifier: string) {
-  delete globals.Arweave;
-  await import(specifier);
-  return globals.Arweave;
-}
-
 describe("Node distribution", function () {
   it("should initialize from compiled node dist", function () {
     const dist = require("arweave");
@@ -43,24 +38,8 @@ describe("Node distribution", function () {
   });
 });
 
-describe("Web distribution", function () {
-  const webConfig = {
-    host: "arweave.net",
-    protocol: "https",
-    port: 443,
-    logging: false,
-  };
-
-  it("should initialize from web compiled dist", async function () {
-    const dist = await importGlobal("arweave/web/index.js");
-
-    const web: any = await import("arweave/web/index.js");
-
-    assert.equal(dist, web.default);
-    assertDist(dist);
-    assertComponents(dist.init(webConfig));
-  });
-
+// Cloudflare Workers, Deno and React Native have no location; Chrome always does
+describe("Web init without location", function () {
   it("should keep the given config when there is no location", async function () {
     const { default: dist }: any = await import("arweave/web/index.js");
     const pick = ({ host, protocol, port }: any) => ({ host, protocol, port });
@@ -82,18 +61,23 @@ describe("Web distribution", function () {
       port: 443,
     });
   });
+});
 
-  it("should initialize from web bundle", async function () {
-    const dist = await importGlobal("arweave/bundles/web.bundle.js");
+describe("Shipped files", function () {
+  const packageDir = dirname(require.resolve("arweave/package.json"));
 
-    assertDist(dist);
-    assertComponents(dist.init(webConfig));
-  });
+  // service workers refuse import(), and bundlers keep it in their output
+  it("should leave no import() in node/, web/ or bundles/", function () {
+    for (const dir of ["node", "web", "bundles"]) {
+      const files = readdirSync(join(packageDir, dir), { recursive: true })
+        .map(String)
+        .filter((file) => file.endsWith(".js"));
+      assert.ok(files.length > 0, `${dir}/ has no .js files`);
 
-  it("should initialize from minified web bundle", async function () {
-    const dist = await importGlobal("arweave/bundles/web.bundle.min.js");
-
-    assertDist(dist);
-    assert.equal(typeof dist.init(webConfig), "object");
+      for (const file of files) {
+        const text = readFileSync(join(packageDir, dir, file), "utf8");
+        assert.doesNotMatch(text, /\bimport\s*\(/, `${dir}/${file}`);
+      }
+    }
   });
 });

@@ -17,6 +17,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
+import { styleText } from "node:util";
 
 const args = process.argv.slice(2);
 const step = (msg: string) => console.log(`> ${msg}`);
@@ -120,8 +121,26 @@ try {
     }
   }
 
-  process.exitCode =
-    nodeSuiteStatus === 0 && browserSuiteStatus === 0 ? 0 : 1;
+  // the browser suite's output pushes the node suite's result off screen
+  const suites = [
+    ["node suite", webOnly, nodeSuiteStatus],
+    ["browser suite", nodeOnly, browserSuiteStatus],
+  ] as const;
+  const failed = suites.some(([, skipped, status]) => !skipped && status !== 0);
+  const color = failed ? "red" : "green";
+  const rule = styleText(color, "═".repeat(48));
+  console.log(`\n${rule}`);
+  for (const [name, skipped, status] of suites) {
+    if (skipped) console.log(styleText("gray", `  - ${name}: skipped`));
+    else if (status === 0) console.log(styleText("green", `  ✔ ${name}: passed`));
+    else console.log(styleText(["bold", "red"], `  ✖ ${name}: FAILED`));
+  }
+  console.log(
+    styleText(["bold", color], failed ? "  ✖ npm test FAILED" : "  ✔ npm test passed")
+  );
+  console.log(`${rule}\n`);
+
+  process.exitCode = failed ? 1 : 0;
 } finally {
   if (args.includes("--keep")) console.log(`kept ${tmp}`);
   else rmSync(tmp, { recursive: true, force: true });

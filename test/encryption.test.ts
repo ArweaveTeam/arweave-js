@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import * as crypto from "crypto";
-import { arweaveInstance } from "./_instance.ts";
+import Arweave from "arweave";
 import fixture from "./fixtures/node_driver_crypto.json" with { type: "json" };
 
-const arweave = arweaveInstance();
 describe("Encryption", function () {
   const timeout = 10000;
   it(
@@ -17,13 +16,13 @@ describe("Encryption", function () {
 
       const key = crypto.randomBytes(32);
 
-      const encrypted = await arweave.crypto.encrypt(data, key);
+      const encrypted = await Arweave.crypto.encrypt(data, key);
 
       assert.equal(encrypted.length, 48);
 
-      const decrypted = await arweave.crypto.decrypt(encrypted, key);
+      const decrypted = await Arweave.crypto.decrypt(encrypted, key);
 
-      assert.equal(arweave.utils.bufferToString(decrypted), text);
+      assert.equal(Arweave.utils.bufferToString(decrypted), text);
     }
   );
 
@@ -37,13 +36,13 @@ describe("Encryption", function () {
 
       const key = "super-secret-password";
 
-      const encrypted = await arweave.crypto.encrypt(data, key);
+      const encrypted = await Arweave.crypto.encrypt(data, key);
 
       assert.equal(encrypted.length, 48);
 
-      const decrypted = await arweave.crypto.decrypt(encrypted, key);
+      const decrypted = await Arweave.crypto.decrypt(encrypted, key);
 
-      assert.equal(arweave.utils.bufferToString(decrypted), text);
+      assert.equal(Arweave.utils.bufferToString(decrypted), text);
     }
   );
 
@@ -57,7 +56,7 @@ describe("Encryption", function () {
 
       const key = "super-secret-password";
 
-      const encrypted = await arweave.crypto.encrypt(
+      const encrypted = await Arweave.crypto.encrypt(
         data,
         key,
         "hello arweave"
@@ -65,13 +64,13 @@ describe("Encryption", function () {
 
       assert.equal(encrypted.length, 48);
 
-      const decrypted = await arweave.crypto.decrypt(
+      const decrypted = await Arweave.crypto.decrypt(
         encrypted,
         key,
         "hello arweave"
       );
 
-      assert.equal(arweave.utils.bufferToString(decrypted), text);
+      assert.equal(Arweave.utils.bufferToString(decrypted), text);
     }
   );
 
@@ -87,13 +86,13 @@ describe("Encryption", function () {
       ];
 
       for (const [encrypted, key, salt] of cases) {
-        const decrypted = await arweave.crypto.decrypt(
-          arweave.utils.b64UrlToBuffer(encrypted),
+        const decrypted = await Arweave.crypto.decrypt(
+          Arweave.utils.b64UrlToBuffer(encrypted),
           key,
           salt
         );
         assert.equal(
-          arweave.utils.bufferToString(decrypted),
+          Arweave.utils.bufferToString(decrypted),
           fixture.plaintext
         );
       }
@@ -106,14 +105,14 @@ describe("Encryption", function () {
     async function () {
       const { unicode } = fixture;
 
-      const decrypted = await arweave.crypto.decrypt(
-        arweave.utils.b64UrlToBuffer(unicode.encrypted),
+      const decrypted = await Arweave.crypto.decrypt(
+        Arweave.utils.b64UrlToBuffer(unicode.encrypted),
         unicode.passphrase,
         unicode.salt
       );
 
       assert.equal(
-        arweave.utils.bufferToString(decrypted),
+        Arweave.utils.bufferToString(decrypted),
         "some data to encrypt"
       );
     }
@@ -124,26 +123,26 @@ describe("Encryption", function () {
     { timeout },
     async function () {
       for (const { plaintext, encrypted } of fixture.sizes) {
-        const data = arweave.utils.stringToBuffer(plaintext);
+        const data = Arweave.utils.stringToBuffer(plaintext);
         // 16-byte IV, then PKCS#7 always adds 1–16 bytes of padding
         const expectedLength = 16 + (Math.floor(data.byteLength / 16) + 1) * 16;
 
-        const fromOld = await arweave.crypto.decrypt(
-          arweave.utils.b64UrlToBuffer(encrypted),
+        const fromOld = await Arweave.crypto.decrypt(
+          Arweave.utils.b64UrlToBuffer(encrypted),
           fixture.passphrase
         );
-        assert.equal(arweave.utils.bufferToString(fromOld), plaintext);
+        assert.equal(Arweave.utils.bufferToString(fromOld), plaintext);
 
-        const reencrypted = await arweave.crypto.encrypt(
+        const reencrypted = await Arweave.crypto.encrypt(
           data,
           fixture.passphrase
         );
         assert.equal(reencrypted.length, expectedLength);
-        const roundTrip = await arweave.crypto.decrypt(
+        const roundTrip = await Arweave.crypto.decrypt(
           reencrypted,
           fixture.passphrase
         );
-        assert.equal(arweave.utils.bufferToString(roundTrip), plaintext);
+        assert.equal(Arweave.utils.bufferToString(roundTrip), plaintext);
       }
     }
   );
@@ -155,10 +154,10 @@ describe("Encryption", function () {
       const text = "some data to encrypt ✓";
 
       // Not allowed by the types, but plain JS callers relied on it
-      const encrypted = await arweave.crypto.encrypt(text as any, "pass");
-      const decrypted = await arweave.crypto.decrypt(encrypted, "pass");
+      const encrypted = await Arweave.crypto.encrypt(text as any, "pass");
+      const decrypted = await Arweave.crypto.decrypt(encrypted, "pass");
 
-      assert.equal(arweave.utils.bufferToString(decrypted), text);
+      assert.equal(Arweave.utils.bufferToString(decrypted), text);
     }
   );
 
@@ -166,18 +165,18 @@ describe("Encryption", function () {
     "should use a random IV for every encryption",
     { timeout },
     async function () {
-      const data = arweave.utils.stringToBuffer("some data to encrypt");
+      const data = Arweave.utils.stringToBuffer("some data to encrypt");
 
-      const a = await arweave.crypto.encrypt(data, "super-secret-password");
-      const b = await arweave.crypto.encrypt(data, "super-secret-password");
+      const a = await Arweave.crypto.encrypt(data, "super-secret-password");
+      const b = await Arweave.crypto.encrypt(data, "super-secret-password");
 
       assert.notEqual(
-        arweave.utils.bufferTob64(a.slice(0, 16)),
-        arweave.utils.bufferTob64(b.slice(0, 16))
+        Arweave.utils.bufferTob64(a.slice(0, 16)),
+        Arweave.utils.bufferTob64(b.slice(0, 16))
       );
       assert.notEqual(
-        arweave.utils.bufferTob64(a),
-        arweave.utils.bufferTob64(b)
+        Arweave.utils.bufferTob64(a),
+        Arweave.utils.bufferTob64(b)
       );
     }
   );
@@ -186,12 +185,12 @@ describe("Encryption", function () {
   // comes out invalid. About 1 in 400 wrong keys decrypt to garbage instead of
   // throwing. This fixed passphrase is one that throws.
   it("should throw for a wrong passphrase", { timeout }, async function () {
-    const encrypted = arweave.utils.b64UrlToBuffer(
+    const encrypted = Arweave.utils.b64UrlToBuffer(
       fixture.encrypted.passphrase
     );
 
     await assert.rejects(
-      arweave.crypto.decrypt(encrypted, "wrong passphrase"),
+      Arweave.crypto.decrypt(encrypted, "wrong passphrase"),
       Error
     );
   });

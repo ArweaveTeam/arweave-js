@@ -6,6 +6,7 @@ import ArweaveError, { ArweaveErrorType, getError } from "./lib/error";
 import Transaction from "./lib/transaction";
 import * as ArweaveUtils from "./lib/utils";
 import { JWKInterface } from "./lib/wallet";
+import { keyTypeOf, keyTypeOfTransaction } from "./lib/crypto/key-types";
 import {
   TransactionUploader,
   SerializedUploader,
@@ -224,15 +225,10 @@ export default class Transactions {
       );
     }
 
-    /** Non-exhaustive (only checks key names), but previously no jwk checking was done */
-    const isJwk = (obj: object): boolean => {
-      let valid = true;
-      ["n", "e", "d", "p", "q", "dp", "dq", "qi"].map(
-        (key) => !(key in obj) && (valid = false)
-      );
-      return valid;
-    };
-    const validJwk = typeof jwk === "object" && isJwk(jwk);
+    const keyType =
+      typeof jwk === "object" ? keyTypeOf(jwk, this.crypto) : undefined;
+    const validJwk =
+      typeof jwk === "object" && keyType !== undefined && keyType.matches(jwk);
     const externalWallet = typeof arweaveWallet === "object";
 
     if (!validJwk && !externalWallet) {
@@ -240,15 +236,16 @@ export default class Transactions {
         `No valid JWK or external wallet found to sign transaction.`
       );
     } else if (validJwk) {
-      transaction.setOwner(jwk.n);
+      const owner = keyType.owner(jwk);
+      transaction.setOwner(owner);
 
       let dataToSign = await transaction.getSignatureData();
-      let rawSignature = await this.crypto.sign(jwk, dataToSign, options);
+      let rawSignature = await keyType.sign(jwk, dataToSign, options);
       let id = await this.crypto.hash(rawSignature);
 
       transaction.setSignature({
         id: ArweaveUtils.bufferTob64Url(id),
-        owner: jwk.n,
+        owner,
         signature: ArweaveUtils.bufferTob64Url(rawSignature),
       });
     } else if (externalWallet) {
@@ -308,7 +305,7 @@ export default class Transactions {
     /**
      * Now verify the signature is valid and signed by the owner wallet (owner field = originating wallet public key).
      */
-    return this.crypto.verify(
+    return keyTypeOfTransaction(transaction, this.crypto).verify(
       transaction.owner,
       signaturePayload,
       rawSignature

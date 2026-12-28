@@ -1,6 +1,7 @@
 import Api from "./lib/api";
 import CryptoInterface from "./lib/crypto/crypto-interface";
 import { JWKInterface } from "./lib/wallet";
+import { keyTypeOf } from "./lib/crypto/key-types";
 import * as ArweaveUtils from "./lib/utils";
 import "./lib/external-wallet";
 
@@ -51,8 +52,18 @@ export default class Wallets {
     });
   }
 
-  public generate() {
-    return this.crypto.generateJWK();
+  /**
+   * Generate a new wallet key. RSA is the only type today; `type` picks among any added later.
+   */
+  public async generate({
+    type = "rsa",
+  }: { type?: "rsa" } = {}): Promise<JWKInterface> {
+    switch (type) {
+      case "rsa":
+        return this.crypto.generateJWK();
+      default:
+        throw new Error(`Unknown key type: ${type}`);
+    }
   }
 
   public async jwkToAddress(
@@ -75,7 +86,7 @@ export default class Wallets {
 
       return arweaveWallet.getActiveAddress();
     } else {
-      return this.ownerToAddress(jwk.n);
+      return this.ownerToAddress(keyTypeOf(jwk, this.crypto).publicKey(jwk));
     }
   }
 
